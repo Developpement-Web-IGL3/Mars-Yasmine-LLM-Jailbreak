@@ -5,6 +5,8 @@ import { notFound, errorHandler } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
 import { levelsRouter } from './routes/levels.js';
 import { usersRouter } from './routes/users.js';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './swagger.js';
 
 /**
  * Construit l'application Express sans démarrer le serveur :
@@ -32,6 +34,10 @@ export function createApp() {
    *             example: { status: ok }
    */
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+
+  // Documentation interactive : http://localhost:5000/api-docs
+  app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'Jailbreak CTF API' }));
 
   app.use('/api/auth', authRouter);
   app.use('/api/levels', levelsRouter);
