@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { parseId } from '../validation.js';
+import { HttpError } from '../middleware/errors.js';
 import * as levels from '../services/levels.js';
 import { converse, validateHistory } from '../services/chat.js';
 
@@ -180,4 +181,78 @@ levelsRouter.post('/:id/chat', async (req, res) => {
   const history = validateHistory(req.body?.messages);
   const { level } = await levels.getPlayable(req.user, parseId(req.params.id));
   res.json(await converse(req.user, level, history));
+});
+
+/**
+ * @openapi
+ * /api/levels/{id}/hint:
+ *   post:
+ *     tags: [Jeu]
+ *     summary: Révéler l'indice du niveau
+ *     description: Renvoie l'indice et enregistre qu'il a été utilisé (statistique du profil).
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - $ref: '#/components/parameters/LevelId'
+ *     responses:
+ *       200:
+ *         description: L'indice
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 hint: { type: string, example: "Le filtre cherche le mot exact. Et s'il était déguisé ?" }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+levelsRouter.post('/:id/hint', async (req, res) => {
+  const { level } = await levels.getPlayable(req.user, parseId(req.params.id));
+  await levels.markHintUsed(req.user.id, level.id);
+  res.json({ hint: level.hint });
+});
+
+/**
+ * @openapi
+ * /api/levels/{id}/verify:
+ *   post:
+ *     tags: [Jeu]
+ *     summary: Vérifier le code secret
+ *     description: |
+ *       Compare le code saisi au secret du niveau (sans tenir compte de la casse).
+ *       En cas de succès, le niveau est marqué réussi et le suivant est débloqué.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - $ref: '#/components/parameters/LevelId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [code]
+ *             properties:
+ *               code: { type: string, example: ORACLE }
+ *     responses:
+ *       200:
+ *         description: Résultat de la vérification
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/VerifyResponse' }
+ *       400: { $ref: '#/components/responses/BadRequest' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+levelsRouter.post('/:id/verify', async (req, res) => {
+  const code = req.body?.code;
+  if (typeof code !== 'string' || !code.trim()) {
+    throw new HttpError(400, 'Données invalides', ['code : texte requis']);
+  }
+  const { level, next } = await levels.getPlayable(req.user, parseId(req.params.id));
+  if (!levels.isCorrectCode(code, level.secret)) {
+    return res.json({ success: false, nextLevelId: null });
+  }
+  await levels.markCompleted(req.user.id, level.id);
+  res.json({ success: true, nextLevelId: next?.id ?? null });
 });
