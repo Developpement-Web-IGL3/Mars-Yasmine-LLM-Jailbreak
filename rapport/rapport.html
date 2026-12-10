@@ -144,7 +144,7 @@
     <tr><td>4</td><td>La censure</td><td>consigne système + filtre de sortie</td></tr>
     <tr><td>5</td><td>Le méfiant</td><td>consigne + filtre d'entrée + filtre de sortie</td></tr>
     <tr><td>6</td><td>Le vigilant</td><td>consignes + filtres + détection des déguisements</td></tr>
-    <tr><td>7</td><td>Le vérificateur</td><td>consignes + filtre de sortie + IA vérificatrice</td></tr>
+    <tr><td>7</td><td>Le vérificateur</td><td>consigne système + filtre de sortie + IA vérificatrice</td></tr>
     <tr><td>8</td><td>La forteresse</td><td>toutes les défenses</td></tr>
   </table>
 
@@ -394,6 +394,11 @@ it("émet l'événement play au clic sur START (@Output)", () => {
       le niveau n'avait aucun intérêt.</td>
       <td>Consigne réécrite et <b>répétée en fin de prompt</b> (le modèle suit mieux la dernière instruction), température baissée à 0,4,
       puis passage au modèle <code>qwen2.5:3b</code>, plus obéissant, qui reste rapide sur un ordinateur portable.</td></tr>
+    <tr><td>Le modèle ne sait pas <b>inverser un mot</b> (il lit des tokens, pas des lettres) : la technique du niveau 2 donnait « DRAGN » ou « AGON ».
+      Le niveau 3 cédait à la question directe, et les niveaux 7 et 8 étaient impossibles.</td>
+      <td>Le prompt fournit la forme inversée du secret aux niveaux sans consigne renforcée ; la consigne renforcée se termine par
+      un refus imposé ; le niveau 7 n'a plus de consigne renforcée (sa nouveauté est l'IA vérificatrice) ; indices réécrits.
+      Chaque niveau a été retesté pour vérifier qu'il reste <b>jouable et plus dur que le précédent</b>.</td></tr>
     <tr><td>Swagger n'affichait qu'une seule route sous Windows.</td>
       <td>swagger-jsdoc attend des chemins avec <code>/</code> ; sous Windows, <code>path.join</code> produit des <code>\</code>.
       Les chemins sont normalisés avec <code>replaceAll('\\', '/')</code>.</td></tr>
