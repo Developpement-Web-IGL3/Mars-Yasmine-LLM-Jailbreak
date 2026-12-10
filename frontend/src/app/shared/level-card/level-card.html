@@ -1,0 +1,31 @@
+<article class="card" [class.locked]="level.status === 'locked'" [class.current]="level.status === 'playable'">
+  <header class="top">
+    <span class="num">Niv {{ level.number < 10 ? '0' + level.number : level.number }}</span>
+    @switch (level.status) {
+      @case ('cleared') {
+        <span class="badge badge-clear">Clear</span>
+      }
+      @case ('playable') {
+        <span class="badge badge-play">Play</span>
+      }
+      @default {
+        <span class="badge">Lock</span>
+      }
+    }
+  </header>
+  <h3 class="name">{{ level.name }}</h3>
+  <p class="desc">{{ level.description }}</p>
+  <p class="stars" [attr.aria-label]="'Difficulté ' + level.difficulty + ' sur 5'">{{ level.difficulty | stars }}</p>
+
+  @switch (level.status) {
+    @case ('cleared') {
+      <button type="button" class="btn btn-cyan btn-block" (click)="onPlay()">Rejouer</button>
+    }
+    @case ('playable') {
+      <button type="button" class="btn btn-block" (click)="onPlay()">▶ Start</button>
+    }
+    @default {
+      <button type="button" class="btn btn-block" disabled>🔒 Verrouillé</button>
+    }
+  }
+</article>

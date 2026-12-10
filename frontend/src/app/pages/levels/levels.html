@@ -1,0 +1,28 @@
+<section class="container page">
+  <header class="head">
+    <div>
+      <h1>Sélection du niveau</h1>
+      <p class="muted-2">Bats un niveau pour débloquer le suivant.</p>
+    </div>
+    <app-progress-bar
+      class="progress"
+      label="Progression"
+      [value]="levelService.clearedCount()"
+      [total]="levelService.levels().length"
+    />
+  </header>
+
+  @if (levelService.loading() && levelService.levels().length === 0) {
+    <p class="muted">Chargement des niveaux…</p>
+  } @else if (failed()) {
+    <div class="alert">✖ Impossible de charger les niveaux.</div>
+  } @else {
+    <div class="grid">
+      @for (level of levelService.levels(); track level.id) {
+        <app-level-card [level]="level" (play)="onPlay($event)" />
+      } @empty {
+        <p class="muted">Aucun niveau pour le moment.</p>
+      }
+    </div>
+  }
+</section>
