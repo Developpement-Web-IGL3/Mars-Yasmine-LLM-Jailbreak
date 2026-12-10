@@ -1,0 +1,65 @@
+.navbar {
+  background: var(--header);
+  border-bottom: var(--border);
+}
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 80px;
+  flex-wrap: wrap;
+}
+.logo {
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 var(--pink);
+  text-decoration: none !important;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.links a:not(.btn) {
+  color: var(--text);
+  text-transform: uppercase;
+}
+.links a.active {
+  color: var(--yellow);
+}
+.links a.active::before {
+  content: '▸ ';
+}
+.player-tag {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--green);
+  background: var(--black);
+  padding: 8px 12px;
+  border: 3px solid transparent;
+  text-decoration: none !important;
+}
+.player-tag.active {
+  border-color: var(--green);
+}
+.admin-tag {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--black);
+  background: var(--yellow);
+  padding: 8px 12px;
+}
+.logout {
+  font: inherit;
+  text-transform: uppercase;
+  color: var(--text-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.logout:hover {
+  color: var(--red);
+}
