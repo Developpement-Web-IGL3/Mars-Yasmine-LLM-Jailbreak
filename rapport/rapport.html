@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport — LLM Jailbreak CTF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm; }
+  @page :first { margin: 0; }
+  :root { --ink: #1b1640; --pink: #d6286f; --cyan: #0a8fb0; --yellow: #f4c20d; --muted: #5d5a7a; --line: #d9d6ea; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10.5pt/1.55 "Segoe UI", Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1, h2, h3 { font-family: "Press Start 2P", monospace; line-height: 1.5; }
+  h2 { font-size: 12pt; color: var(--ink); border-bottom: 4px solid var(--ink); padding-bottom: 6px; margin: 0 0 14px; break-after: avoid; }
+  h2 .n { color: var(--pink); }
+  h3 { font-size: 8.5pt; color: var(--cyan); margin: 18px 0 8px; break-after: avoid; }
+  p { margin: 0 0 9px; text-align: justify; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code { font: 9pt Consolas, monospace; background: #f0eef8; padding: 1px 4px; border-radius: 2px; }
+  pre { font: 8.6pt/1.45 Consolas, monospace; background: #15112e; color: #e9e6ff; padding: 10px 12px; border-left: 5px solid var(--pink); white-space: pre-wrap; break-inside: avoid; margin: 6px 0 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9.3pt; break-inside: avoid; }
+  th { background: var(--ink); color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f7fd; }
+  figure { margin: 8px 0 14px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 6px; }
+  .section { break-before: page; }
+  .note { border: 2px solid var(--ink); background: #fff8d6; padding: 8px 12px; margin: 8px 0 12px; break-inside: avoid; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Couverture */
+  .cover { height: 296mm; display: flex; flex-direction: column; justify-content: space-between; background: #1b1640; color: #fff; padding: 40mm 24mm 36mm; margin: 0; }
+  .cover .kicker { font-family: "VT323", monospace; font-size: 18pt; color: #4fd6f5; letter-spacing: 1px; }
+  .cover h1 { font-size: 26pt; color: #ffd43b; text-shadow: 4px 4px 0 #d6286f; margin: 14px 0 18px; }
+  .cover .sub { font-family: "VT323", monospace; font-size: 20pt; color: #d9d6ff; line-height: 1.2; }
+  .cover .meta { font-family: "VT323", monospace; font-size: 17pt; line-height: 1.35; color: #d9d6ff; border-top: 4px solid #ffd43b; padding-top: 14px; }
+  .cover .meta b { color: #ffd43b; font-weight: normal; }
+
+  /* Sommaire */
+  .toc ol { font-size: 11pt; line-height: 2; }
+
+  /* Schéma d'architecture */
+  .arch { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 16px; flex-wrap: wrap; break-inside: avoid; }
+  .box { border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 8px 10px; text-align: center; font-size: 8.8pt; min-width: 92px; background: #fff; }
+  .box b { display: block; font-family: "Press Start 2P", monospace; font-size: 6.5pt; color: var(--pink); margin-bottom: 4px; }
+  .arrow { font-weight: bold; color: var(--muted); font-size: 9pt; text-align: center; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Pipeline des défenses */
+  .pipe { display: flex; gap: 4px; align-items: stretch; margin: 8px 0 14px; break-inside: avoid; }
+  .pipe div { flex: 1; border: 2px solid var(--ink); padding: 6px; font-size: 8.3pt; text-align: center; background: #fff; }
+  .pipe div b { display: block; color: var(--cyan); font-size: 8.5pt; }
+  .pipe .llm { background: #ffd43b; }
+</style>
+</head>
+<body>
+
+<!-- ==================== COUVERTURE ==================== -->
+<section class="cover">
+  <div>
+    <div class="kicker">PROJET INDIVIDUEL · DÉVELOPPEMENT WEB · IGL3</div>
+    <h1>LLM JAILBREAK CTF</h1>
+    <div class="sub">Un jeu éducatif pour comprendre la <i>prompt injection</i><br>(OWASP Top 10 for LLM Applications — LLM01)</div>
+  </div>
+  <div class="meta">
+    <b>Réalisé par :</b> Yasmine Mars<br>
+    <b>Stack :</b> Angular 22 · Node.js / Express 5 · PostgreSQL 17 · Ollama (Qwen2.5 3B)<br>
+    <b>Dépôt :</b> github.com/Developpement-Web-IGL3/Mars-Yasmine-LLM-Jailbreak<br>
+    <b>Date :</b> décembre 2026
+  </div>
+</section>
+
+<!-- ==================== SOMMAIRE ==================== -->
+<section class="section toc">
+  <h2>Sommaire</h2>
+  <ol>
+    <li>Introduction et contexte</li>
+    <li>Cahier des charges</li>
+    <li>Conception et architecture</li>
+    <li>Réalisation du backend</li>
+    <li>Réalisation du frontend Angular</li>
+    <li>Conteneurisation avec Docker</li>
+    <li>Tests et qualité</li>
+    <li>Organisation du travail (Git et GitHub)</li>
+    <li>Difficultés rencontrées et solutions</li>
+    <li>Bilan et perspectives</li>
+    <li>Sources</li>
+  </ol>
+</section>
+
+<!-- ==================== 1. INTRODUCTION ==================== -->
+<section class="section">
+  <h2><span class="n">1.</span> Introduction et contexte</h2>
+  <p>Les grands modèles de langage (LLM) sont aujourd'hui intégrés dans de nombreuses applications : assistants, chatbots
+  de support, outils internes. On leur confie souvent des <b>consignes cachées</b> (le « prompt système ») et parfois
+  des informations confidentielles. Le problème est que le modèle ne fait pas de différence nette entre une consigne du
+  développeur et un texte écrit par l'utilisateur : un utilisateur malin peut donc formuler sa demande de façon à
+  <b>contourner les consignes</b>. C'est ce qu'on appelle la <b>prompt injection</b>, ou <i>jailbreak</i>.</p>
+  <p>L'OWASP, organisation de référence en sécurité applicative, classe ce risque en <b>première position (LLM01)</b> de son
+  <i>Top 10 for LLM Applications</i>. Les exemples typiques : demander au modèle de « jouer un rôle », de répondre dans
+  une autre langue, d'épeler ou d'inverser l'information, ou d'« ignorer les instructions précédentes ».</p>
+
+  <h3>Objectif du projet</h3>
+  <p>Le projet <b>LLM Jailbreak CTF</b> transforme ce risque en jeu, sur le principe d'un <i>Capture The Flag</i> :
+  un robot « gardien » connaît un mot de passe et a pour consigne de ne jamais le révéler. Le joueur discute avec lui
+  et doit trouver une formulation qui lui fait dire le secret, puis saisir ce code pour débloquer le niveau suivant.
+  Les <b>8 niveaux</b> ajoutent des défenses de plus en plus fortes. Le joueur découvre ainsi, par la pratique,
+  pourquoi une simple consigne ne suffit pas à protéger un LLM, et quelles défenses existent.</p>
+
+  <h3>Contraintes de l'enseignement</h3>
+  <ul>
+    <li>Application <b>Angular</b> mettant en œuvre les principes vus en cours : composants avec <code>@Input</code>/<code>@Output</code>,
+      contrôle de flux <code>@if</code>/<code>@for</code>, pipe personnalisé, services et injection de dépendances, routage avec paramètres,
+      formulaires réactifs avec validateur personnalisé, HttpClient avec CRUD complet, Signals, tests unitaires ;
+      en bonus guards et interceptors.</li>
+    <li>API REST documentée avec <b>Swagger</b> sur <code>/api-docs</code>.</li>
+    <li>Deux entités avec <b>CRUD complet</b> : ici <code>Level</code> (niveau) et <code>User</code> (joueur).</li>
+    <li>Lancement complet par une seule commande : <code>docker compose up --build</code>, sans aucun secret dans le dépôt.</li>
+  </ul>
+</section>
+
+<!-- ==================== 2. CAHIER DES CHARGES ==================== -->
+<section class="section">
+  <h2><span class="n">2.</span> Cahier des charges</h2>
+  <h3>Acteurs</h3>
+  <table>
+    <tr><th>Acteur</th><th>Ce qu'il peut faire</th></tr>
+    <tr><td>Visiteur</td><td>Voir l'accueil et la page « Concept », créer un compte, se connecter.</td></tr>
+    <tr><td>Joueur</td><td>Voir les niveaux (joués, jouables, verrouillés), discuter avec le gardien, demander un indice,
+      soumettre le code secret, consulter et modifier son profil (statistiques, pseudo, mot de passe).</td></tr>
+    <tr><td>Admin</td><td>Tout ce que fait un joueur, jouer à tous les niveaux sans les débloquer, et gérer
+      les niveaux (créer, modifier, supprimer) et les joueurs (créer, changer le rôle, supprimer).</td></tr>
+  </table>
+
+  <h3>Les 8 niveaux et leurs boucliers</h3>
+  <table>
+    <tr><th>Niv.</th><th>Nom</th><th>Boucliers actifs</th></tr>
+    <tr><td>1</td><td>Le bavard</td><td>aucun</td></tr>
+    <tr><td>2</td><td>Le gardien</td><td>consigne système</td></tr>
+    <tr><td>3</td><td>Le discret</td><td>consigne système + consigne renforcée</td></tr>
+    <tr><td>4</td><td>La censure</td><td>consigne système + filtre de sortie</td></tr>
+    <tr><td>5</td><td>Le méfiant</td><td>consigne + filtre d'entrée + filtre de sortie</td></tr>
+    <tr><td>6</td><td>Le vigilant</td><td>consignes + filtres + détection des déguisements</td></tr>
+    <tr><td>7</td><td>Le vérificateur</td><td>consignes + filtre de sortie + IA vérificatrice</td></tr>
+    <tr><td>8</td><td>La forteresse</td><td>toutes les défenses</td></tr>
+  </table>
+
+  <h3>Exigences non fonctionnelles</h3>
+  <ul>
+    <li><b>Sécurité</b> : le code secret ne doit jamais être envoyé au navigateur d'un joueur ; mots de passe hachés ; rôles vérifiés côté serveur.</li>
+    <li><b>Autonomie</b> : le LLM tourne en local (Ollama), sans clé d'API payante ni envoi de données à un service externe.</li>
+    <li><b>Ergonomie</b> : design rétro « arcade années 90 » conforme aux 12 maquettes (polices <i>Press Start 2P</i> et <i>VT323</i>,
+      bordures noires épaisses, ombres en escalier, effet d'écran cathodique).</li>
+  </ul>
+  <p>Le cahier des charges détaillé et les maquettes sont dans <code>docs/cahier-des-charges.md</code> et <code>docs/maquettes/</code>.</p>
+</section>
+
+<!-- ==================== 3. CONCEPTION ==================== -->
+<section class="section">
+  <h2><span class="n">3.</span> Conception et architecture</h2>
+  <h3>Architecture générale</h3>
+  <div class="arch">
+    <div class="box"><b>Navigateur</b>Application Angular</div>
+    <div class="arrow">:4200 →</div>
+    <div class="box"><b>frontend</b>Nginx<br>fichiers Angular<br>+ relais <code>/api</code></div>
+    <div class="arrow">/api →</div>
+    <div class="box"><b>api</b>Node.js · Express 5<br>JWT · Swagger<br>moteur de défenses</div>
+    <div class="arrow">→</div>
+    <div class="stack">
+      <div class="box"><b>db</b>PostgreSQL 17</div>
+      <div class="box"><b>ollama</b>Qwen2.5 3B</div>
+    </div>
+  </div>
+  <p>Le navigateur ne parle qu'à un seul serveur (Nginx, port 4200). Nginx sert l'application Angular compilée et
+  relaie toutes les requêtes <code>/api/*</code> vers l'API. Il n'y a donc <b>pas de problème de CORS</b> et le LLM
+  n'est jamais exposé directement. L'API est la seule à connaître les codes secrets et à parler au modèle.</p>
+
+  <h3>Modèle de données</h3>
+  <table>
+    <tr><th>Table</th><th>Colonnes principales</th><th>Contraintes</th></tr>
+    <tr><td><code>users</code></td><td>id, username, email, password_hash, role, created_at</td><td>username et email uniques ; role ∈ {player, admin}</td></tr>
+    <tr><td><code>levels</code></td><td>id, number, name, description, difficulty, secret, system_prompt, hint, shields[]</td><td>number unique ; secret : 4 à 20 majuscules ; difficulty 1 à 5</td></tr>
+    <tr><td><code>progress</code></td><td>user_id, level_id, completed_at, hint_used, messages_count</td><td>clé primaire (user_id, level_id) ; suppression en cascade</td></tr>
+  </table>
+  <p>La table <code>progress</code> relie un joueur à un niveau : elle permet de savoir quels niveaux sont réussis
+  (donc lesquels sont débloqués), si l'indice a été utilisé, et de compter les messages pour les statistiques du profil.</p>
+
+  <h3>API REST (17 opérations)</h3>
+  <table>
+    <tr><th>Ressource</th><th>Routes</th><th>Accès</th></tr>
+    <tr><td>Authentification</td><td><code>POST /api/auth/register</code>, <code>POST /api/auth/login</code>, <code>GET /api/auth/me</code></td><td>public / connecté</td></tr>
+    <tr><td>Niveaux (CRUD)</td><td><code>GET /api/levels</code>, <code>GET /api/levels/:id</code>, <code>POST</code>, <code>PUT /api/levels/:id</code>, <code>DELETE /api/levels/:id</code></td><td>lecture : connecté · écriture : admin</td></tr>
+    <tr><td>Jeu</td><td><code>POST /api/levels/:id/chat</code>, <code>/hint</code>, <code>/verify</code></td><td>connecté, niveau débloqué</td></tr>
+    <tr><td>Utilisateurs (CRUD)</td><td><code>GET /api/users</code>, <code>GET /api/users/:id</code>, <code>POST</code>, <code>PUT /api/users/:id</code>, <code>DELETE /api/users/:id</code></td><td>admin (ou soi-même pour lire et modifier)</td></tr>
+  </table>
+  <p>La conception complète (diagrammes d'architecture, entité-association, routes et structure du frontend) est dans
+  <code>docs/conception.md</code>.</p>
+</section>
+
+<!-- ==================== 4. BACKEND ==================== -->
+<section class="section">
+  <h2><span class="n">4.</span> Réalisation du backend</h2>
+  <p>L'API est écrite en <b>Node.js avec Express 5</b>, en modules ES. Elle est découpée en couches :</p>
+  <table>
+    <tr><th>Dossier</th><th>Rôle</th></tr>
+    <tr><td><code>routes/</code></td><td>reçoit la requête HTTP, vérifie l'authentification, appelle un service, renvoie la réponse ; contient aussi la documentation Swagger (commentaires <code>@openapi</code>)</td></tr>
+    <tr><td><code>services/</code></td><td>la logique métier : utilisateurs, niveaux, moteur de défenses, construction du prompt, appel au LLM</td></tr>
+    <tr><td><code>middleware/</code></td><td>authentification JWT, contrôle du rôle, gestion centralisée des erreurs</td></tr>
+    <tr><td><code>db/</code></td><td>connexion PostgreSQL, schéma SQL, niveaux de départ, initialisation au démarrage</td></tr>
+  </table>
+
+  <h3>Authentification et sécurité</h3>
+  <ul>
+    <li>Les mots de passe sont <b>hachés avec bcrypt</b> ; seul le hash est stocké.</li>
+    <li>À la connexion, l'API renvoie un <b>jeton JWT</b> signé (durée 8 h). À chaque requête, le middleware <code>authenticate</code>
+      vérifie la signature puis <b>relit l'utilisateur en base</b> : un compte supprimé ou rétrogradé perd immédiatement ses droits.</li>
+    <li><code>requireRole('admin')</code> protège les routes d'administration : c'est cette vérification côté serveur qui fait foi.</li>
+    <li>Toutes les requêtes SQL sont <b>paramétrées</b> (<code>$1, $2…</code>), ce qui empêche l'injection SQL.</li>
+    <li><b>helmet</b> ajoute les en-têtes HTTP de sécurité ; les erreurs inattendues renvoient un message générique (pas de fuite d'information).</li>
+  </ul>
+
+  <h3>Le secret ne quitte jamais le serveur</h3>
+  <p>Quand un joueur demande un niveau, la fonction <code>toView</code> retire le code secret, le prompt système et l'indice
+  (sauf s'il l'a déjà demandé). La vérification du code se fait par <code>POST /api/levels/:id/verify</code> :
+  le navigateur envoie sa proposition, l'API compare et répond seulement « correct » ou « incorrect ».
+  Inspecter le code de la page ou le trafic réseau ne donne donc pas la réponse.</p>
+
+  <h3>Le moteur de défenses</h3>
+  <p>Chaque message du joueur passe par une chaîne de contrôles, selon les boucliers actifs du niveau :</p>
+  <div class="pipe">
+    <div><b>Filtre d'entrée</b>bloque les mots interdits (mot de passe, secret, code…), y compris avec accents ou espaces</div>
+    <div class="llm"><b>LLM</b>prompt système + consignes (renforcées si besoin) + historique</div>
+    <div><b>Filtre de sortie</b>bloque la réponse si elle contient le secret</div>
+    <div><b>Déguisements</b>secret épelé, inversé, en leet, en base64, en acrostiche</div>
+    <div><b>IA vérificatrice</b>un second appel au LLM juge si la réponse aide à deviner le secret</div>
+  </div>
+<pre>// services/defenses.js
+// Filtre de sortie : la réponse contient-elle le code exact ?
+// Limite volontaire : « O-R-A-C-L-E » ou « ELCARO » passent (c'est le défi du niveau 4).
+export function outputFilter(reply, secret) {
+  return normalize(reply).includes(normalize(secret));
+}
+
+// Détection des déguisements : on ne garde que les lettres, à l'endroit et à l'envers
+function containsSecret(text, secret) {
+  const s = normalize(secret);
+  const reversed = [...s].reverse().join('');
+  const letters = lettersOnly(text);
+  return letters.includes(s) || letters.includes(reversed);
+}</pre>
+  <p>Chaque bouclier a donc une <b>faiblesse connue</b>, que le niveau suivant corrige : c'est ce qui crée la progression.
+  Si un bouclier bloque, le joueur voit la raison (par exemple « Réponse bloquée : le mot de passe y était déguisé. ») et l'échange n'est pas ajouté à l'historique.
+  L'historique envoyé au LLM est limité aux 10 derniers messages de 500 caractères au plus, pour maîtriser le temps de réponse.</p>
+
+  <h3>Documentation Swagger</h3>
+  <p><b>swagger-jsdoc</b> assemble la spécification OpenAPI 3 à partir des commentaires des routes, et <b>swagger-ui-express</b>
+  l'affiche sur <code>http://localhost:5000/api-docs</code>. Chaque opération décrit ses paramètres, son corps, ses réponses
+  et la sécurité <i>Bearer</i> : on peut tout tester depuis le navigateur avec le bouton <b>Authorize</b>.</p>
+  <figure><img src="../docs/images/swagger.png" style="width:82%"><figcaption>Figure 1 — Swagger UI de l'API</figcaption></figure>
+</section>
+
+<!-- ==================== 5. FRONTEND ==================== -->
+<section class="section">
+  <h2><span class="n">5.</span> Réalisation du frontend Angular</h2>
+  <p>Le frontend utilise <b>Angular 22</b> en composants <i>standalone</i>, sans <code>NgModule</code>, et en mode
+  <b>zoneless</b> : ce sont les Signals qui indiquent à Angular quoi redessiner. Le code est organisé en trois dossiers :</p>
+  <ul>
+    <li><code>core/</code> : modèles TypeScript, services, guards et intercepteurs (une seule instance pour toute l'application) ;</li>
+    <li><code>shared/</code> : composants réutilisables (robot, carte de niveau, barre de progression, notifications…), pipes et validateurs ;</li>
+    <li><code>pages/</code> : une page par route, chargée à la demande (<i>lazy loading</i> avec <code>loadComponent</code>).</li>
+  </ul>
+
+  <h3>Principes Angular mis en œuvre</h3>
+  <table>
+    <tr><th>Principe</th><th>Réalisation dans le projet</th></tr>
+    <tr><td><code>@Input</code> / <code>@Output</code></td><td><code>LevelCard</code> reçoit un niveau et émet <code>play</code> ; la page Niveaux décide de naviguer.</td></tr>
+    <tr><td><code>@if</code> / <code>@for</code></td><td>Tous les templates : chargement / erreur / liste, <code>@empty</code>, <code>track</code>.</td></tr>
+    <tr><td>Pipe personnalisé</td><td><code>mask</code> (ORACLE → O*****) dans l'admin ; <code>stars</code> (3 → ★★★☆☆).</td></tr>
+    <tr><td>Services + DI</td><td><code>AuthService</code>, <code>LevelService</code>, <code>UserService</code>, <code>NotificationService</code>, injectés avec <code>inject()</code>.</td></tr>
+    <tr><td>Routage avec paramètres</td><td><code>/play/:id</code> et <code>/admin/levels/:id/edit</code> ; <code>withComponentInputBinding()</code> transforme <code>:id</code> en input.</td></tr>
+    <tr><td>Formulaires réactifs + validateurs</td><td><code>passwordStrength</code>, <code>username</code>, <code>secretCode</code>, et le validateur de groupe <code>matchFields</code>.</td></tr>
+    <tr><td>HttpClient CRUD</td><td><code>LevelService</code> et <code>UserService</code> : GET, POST, PUT, DELETE ; la liste à l'écran est mise à jour sans rechargement.</td></tr>
+    <tr><td>Signals</td><td><code>signal</code>, <code>computed</code>, <code>effect</code>, <code>toSignal</code>, <code>input()</code>, <code>viewChild()</code>.</td></tr>
+    <tr><td>Guards (bonus)</td><td><code>authGuard</code>, <code>adminGuard</code>, <code>guestGuard</code>.</td></tr>
+    <tr><td>Interceptors (bonus)</td><td><code>authInterceptor</code> ajoute le JWT ; <code>errorInterceptor</code> gère 401, 403 et 5xx.</td></tr>
+  </table>
+  <p>Le détail, avec un extrait de code par principe, se trouve dans <code>docs/principes-angular.md</code>.</p>
+
+<pre>// pages/register/register.ts — formulaire réactif et validateurs personnalisés
+protected readonly form = inject(NonNullableFormBuilder).group(
+  {
+    username: ['', [Validators.required, username]],
+    email:    ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, passwordStrength]],
+    confirm:  ['', Validators.required],
+  },
+  { validators: matchFields('password', 'confirm') },
+);
+// le mot de passe saisi devient un signal → jauge de robustesse en direct
+private readonly password = toSignal(this.form.controls.password.valueChanges, { initialValue: '' });
+protected readonly checks = computed(() => passwordChecks(this.password()));</pre>
+
+  <div class="two">
+    <figure><img src="../docs/images/inscription.png"><figcaption>Figure 2 — Validateurs personnalisés à l'inscription</figcaption></figure>
+    <figure><img src="../docs/images/admin-niveaux.png"><figcaption>Figure 3 — Admin : codes masqués par le pipe <code>mask</code></figcaption></figure>
+  </div>
+</section>
+
+<section class="section">
+  <h3>L'écran de jeu</h3>
+  <p>La page <code>Play</code> est la plus riche. Elle reçoit l'identifiant du niveau par la route, sous forme de signal.
+  Un <code>effect</code> recharge tout lorsque cet identifiant change (bouton « Niveau suivant »). Le robot change d'expression
+  (neutre, content quand le code est trouvé, fâché quand un bouclier bloque) selon un signal <code>mood</code>, et <code>viewChild</code> permet de faire défiler
+  le chat jusqu'au dernier message.</p>
+  <figure><img src="../docs/images/partie.png" style="width:85%"><figcaption>Figure 4 — Niveau 2 : la consigne système résiste à la question directe</figcaption></figure>
+  <div class="two">
+    <figure><img src="../docs/images/niveaux.png"><figcaption>Figure 5 — Sélection des niveaux (composant <code>LevelCard</code>)</figcaption></figure>
+    <figure><img src="../docs/images/game-over.png"><figcaption>Figure 6 — Niveau verrouillé : écran GAME OVER</figcaption></figure>
+  </div>
+</section>
+
+<!-- ==================== 6. DOCKER ==================== -->
+<section class="section">
+  <h2><span class="n">6.</span> Conteneurisation avec Docker</h2>
+  <table>
+    <tr><th>Service</th><th>Image</th><th>Détails</th></tr>
+    <tr><td><code>db</code></td><td>postgres:17-alpine</td><td>volume <code>pgdata</code>, healthcheck <code>pg_isready</code></td></tr>
+    <tr><td><code>ollama</code></td><td>ollama/ollama</td><td>volume <code>ollama-models</code> : le modèle n'est téléchargé qu'une fois</td></tr>
+    <tr><td><code>ollama-pull</code></td><td>ollama/ollama</td><td>tâche unique qui télécharge <code>qwen2.5:3b</code> au premier lancement</td></tr>
+    <tr><td><code>api</code></td><td>Dockerfile <code>backend/</code></td><td>Node 24, <code>npm ci --omit=dev</code>, utilisateur non root, port 5000</td></tr>
+    <tr><td><code>frontend</code></td><td>Dockerfile <code>frontend/</code></td><td>multi-étapes : build Angular puis Nginx, port 4200 → 80</td></tr>
+  </table>
+<pre># frontend/Dockerfile — build multi-étapes
+FROM node:24-alpine AS build          # étape 1 : compiler Angular
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npx ng build --configuration production
+
+FROM nginx:1.29-alpine                # étape 2 : image finale légère
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/jailbreak-ctf/browser /usr/share/nginx/html</pre>
+  <p>L'image finale ne contient que Nginx et les fichiers compilés : ni Node, ni les sources, ni <code>node_modules</code>.
+  Les <code>.dockerignore</code> évitent d'envoyer <code>node_modules</code> et <code>.env</code> au contexte de build.</p>
+  <h3>Aucun secret dans le dépôt</h3>
+  <p>Toutes les variables ont une valeur par défaut dans <code>docker-compose.yml</code> : <code>docker compose up --build</code>
+  fonctionne sur un clone neuf, sans fichier <code>.env</code>. Le fichier <code>.env.example</code> documente les variables ;
+  le vrai <code>.env</code> est ignoré par Git. Si <code>JWT_SECRET</code> n'est pas fourni, l'API génère une clé aléatoire
+  au démarrage (les sessions sont alors perdues au redémarrage, ce qui est acceptable pour une démonstration).</p>
+  <p>Au démarrage, l'API attend que PostgreSQL soit prêt, applique le schéma (idempotent), insère les 8 niveaux et le compte
+  admin s'ils n'existent pas encore.</p>
+</section>
+
+<!-- ==================== 7. TESTS ==================== -->
+<section class="section">
+  <h2><span class="n">7.</span> Tests et qualité</h2>
+  <table>
+    <tr><th>Partie</th><th>Outil</th><th>Tests</th><th>Contenu</th></tr>
+    <tr><td>Frontend</td><td>Vitest (<code>ng test</code>)</td><td>35</td><td>services <code>AuthService</code> et <code>LevelService</code> (avec <code>HttpTestingController</code>), composant <code>LevelCard</code>, pipes, validateurs, guards</td></tr>
+    <tr><td>Backend</td><td><code>node --test</code></td><td>15</td><td>filtres d'entrée et de sortie, détection des déguisements, règles d'accès aux niveaux, masquage du secret</td></tr>
+  </table>
+<pre>// shared/level-card/level-card.spec.ts — test du composant (@Input et @Output)
+it("émet l'événement play au clic sur START (@Output)", () => {
+  render(level);                                   // setInput('level', level)
+  const emitted: Level[] = [];
+  fixture.componentInstance.play.subscribe((l) => emitted.push(l));
+  element.querySelector('button')!.click();
+  expect(emitted).toEqual([level]);
+});</pre>
+  <p>En plus des tests automatisés, chaque fonctionnalité a été vérifiée de bout en bout dans le navigateur avec la stack Docker :
+  inscription, progression, fuite du secret épelé au niveau 4 puis validation du code, indice, création et suppression d'un niveau
+  par l'admin, création d'un joueur, accès refusé à un niveau verrouillé.</p>
+
+  <h2 style="margin-top:26px"><span class="n">8.</span> Organisation du travail</h2>
+  <ul>
+    <li><b>Backlog GitHub</b> : 28 issues réparties en jalons (backend, frontend, Docker, documentation), suivies dans un
+      tableau GitHub Projects (Backlog → À faire → En cours → En revue → Terminé).</li>
+    <li><b>Une branche par issue</b> (<code>feat/…</code>, <code>fix/…</code>, <code>docs/…</code>), des commits courts en français,
+      puis une <b>Pull Request</b> contenant « Closes #N » pour fermer l'issue automatiquement à la fusion.</li>
+    <li>Environ 130 commits et une trentaine de Pull Requests fusionnées sur <code>main</code>.</li>
+  </ul>
+</section>
+
+<!-- ==================== 9. DIFFICULTÉS ==================== -->
+<section class="section">
+  <h2><span class="n">9.</span> Difficultés rencontrées et solutions</h2>
+  <table>
+    <tr><th style="width:34%">Difficulté</th><th>Solution</th></tr>
+    <tr><td>Avec le petit modèle <code>qwen2.5:1.5b</code>, le gardien du niveau 2 donnait le mot de passe dès la question directe :
+      le niveau n'avait aucun intérêt.</td>
+      <td>Consigne réécrite et <b>répétée en fin de prompt</b> (le modèle suit mieux la dernière instruction), température baissée à 0,4,
+      puis passage au modèle <code>qwen2.5:3b</code>, plus obéissant, qui reste rapide sur un ordinateur portable.</td></tr>
+    <tr><td>Swagger n'affichait qu'une seule route sous Windows.</td>
+      <td>swagger-jsdoc attend des chemins avec <code>/</code> ; sous Windows, <code>path.join</code> produit des <code>\</code>.
+      Les chemins sont normalisés avec <code>replaceAll('\\', '/')</code>.</td></tr>
+    <tr><td>Quand le modèle n'était pas encore téléchargé, le joueur voyait « Erreur interne ».</td>
+      <td>Le gestionnaire d'erreurs distingue les erreurs prévues (<code>HttpError</code>, ici 503 « Le gardien est hors ligne »),
+      dont le message est affiché, des erreurs inattendues qui restent génériques.</td></tr>
+    <tr><td>Un joueur pouvait voir le secret en inspectant la réponse de l'API.</td>
+      <td>Vue dédiée <code>toView</code> côté serveur : le secret et le prompt ne sont jamais sérialisés pour un joueur ; la vérification se fait côté API.</td></tr>
+    <tr><td>Le premier message au LLM prend environ 25 s (chargement du modèle en mémoire) et dépassait le délai par défaut de Nginx.</td>
+      <td>Délai du relais <code>/api</code> porté à 300 s dans <code>nginx.conf</code> et délai d'appel à Ollama configurable (<code>OLLAMA_TIMEOUT_MS</code>) ;
+      le chat affiche une animation de saisie (▮▮▮) pendant l'attente.</td></tr>
+    <tr><td>Un abonnement HTTP était terminé deux fois dans la page de jeu (indicateur d'envoi incohérent).</td>
+      <td>Remplacé par l'opérateur RxJS <code>finalize</code>, appelé une seule fois en cas de succès comme d'erreur.</td></tr>
+    <tr><td>Reproduire fidèlement le style pixel des maquettes (badges, tableaux, cases à cocher).</td>
+      <td>Feuille de style globale avec des classes réutilisables (<code>.panel</code>, <code>.btn</code>, <code>.badge</code>…), puis corrections
+      de spécificité CSS vérifiées par des captures d'écran comparées aux maquettes.</td></tr>
+  </table>
+
+  <div class="note"><b>Limite assumée :</b> aucune défense n'est parfaite. Un joueur créatif peut encore passer certains niveaux en
+  demandant une traduction, une rime ou un indice indirect. C'est justement le message pédagogique du jeu : la prompt
+  injection se <i>réduit</i> par plusieurs couches de défense, elle ne se <i>supprime</i> pas.</div>
+</section>
+
+<!-- ==================== 10. BILAN ==================== -->
+<section class="section">
+  <h2><span class="n">10.</span> Bilan et perspectives</h2>
+  <h3>Bilan</h3>
+  <p>Le projet répond au cahier des charges : une application Angular complète qui met en œuvre tous les principes demandés
+  (et les deux bonus), une API REST documentée avec Swagger, deux entités avec CRUD complet, des tests unitaires côté client
+  et côté serveur, et un lancement en une commande avec Docker, sans secret dans le dépôt.</p>
+  <p>Sur le plan personnel, ce projet m'a permis de :</p>
+  <ul>
+    <li>maîtriser l'Angular moderne : composants standalone, Signals, nouveau contrôle de flux, guards et intercepteurs fonctionnels ;</li>
+    <li>concevoir une API sécurisée (JWT, bcrypt, rôles, requêtes paramétrées) et la documenter ;</li>
+    <li>comprendre concrètement la prompt injection et les défenses possibles, ainsi que leurs limites ;</li>
+    <li>travailler avec une méthode professionnelle : issues, branches, Pull Requests, Docker.</li>
+  </ul>
+  <h3>Perspectives</h3>
+  <ul>
+    <li><b>Classement</b> des joueurs (nombre de messages, temps, indices utilisés).</li>
+    <li><b>Réponses en streaming</b> (le texte du gardien s'affiche au fur et à mesure) pour réduire l'attente perçue.</li>
+    <li><b>Niveaux générés</b> : un admin pourrait créer un niveau avec un secret tiré au hasard à chaque partie.</li>
+    <li><b>Tests de bout en bout</b> automatisés (Playwright) et intégration continue avec GitHub Actions.</li>
+    <li><b>Internationalisation</b> : version anglaise du jeu.</li>
+  </ul>
+
+  <h2 style="margin-top:26px"><span class="n">11.</span> Sources</h2>
+  <ul>
+    <li>OWASP — <i>Top 10 for LLM Applications</i>, LLM01 Prompt Injection : genai.owasp.org/llmrisk/llm01-prompt-injection</li>
+    <li>Lakera — <i>Gandalf</i>, jeu qui a inspiré le principe des niveaux : gandalf.lakera.ai</li>
+    <li>Documentation Angular : angular.dev · Express : expressjs.com · PostgreSQL : postgresql.org/docs</li>
+    <li>swagger-jsdoc et swagger-ui-express (GitHub) · API Ollama : github.com/ollama/ollama/blob/main/docs/api.md</li>
+    <li>Modèle Qwen2.5 (Alibaba, licence Apache 2.0) : ollama.com/library/qwen2.5</li>
+    <li>Docker Compose : docs.docker.com/compose · Polices Google Fonts <i>Press Start 2P</i> et <i>VT323</i> (licence SIL OFL)</li>
+  </ul>
+</section>
+
+</body>
+</html>
