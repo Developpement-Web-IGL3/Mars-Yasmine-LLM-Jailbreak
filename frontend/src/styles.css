@@ -318,3 +318,22 @@ textarea.input {
     transition: none !important;
   }
 }
+
+/* ---------- Cartes des formulaires de connexion / inscription ---------- */
+.auth-card {
+  width: min(480px, 100%);
+  margin-inline: auto;
+  padding: 32px;
+}
+.auth-card h1 {
+  font-size: 20px;
+}
+.auth-card .subtitle {
+  color: var(--text-2);
+  margin-top: -8px;
+}
+.auth-card .switch {
+  text-align: center;
+  color: var(--text-3);
+  margin: 18px 0 0;
+}

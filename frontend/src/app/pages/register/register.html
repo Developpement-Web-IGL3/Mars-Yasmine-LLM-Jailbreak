@@ -1,0 +1,90 @@
+<section class="container page">
+  <form class="panel auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h1>Nouvelle partie</h1>
+    <p class="subtitle">Crée ton joueur pour sauvegarder ta progression.</p>
+
+    <div class="field">
+      <label class="label" for="username">Pseudo</label>
+      <input
+        id="username"
+        class="input code-like"
+        formControlName="username"
+        autocomplete="username"
+        [class.valid]="form.controls.username.valid"
+        [class.invalid]="showError('username')"
+      />
+      @if (showError('username')) {
+        <span class="error-text">✖ 3 à 20 caractères : lettres, chiffres ou _</span>
+      } @else {
+        <span class="hint-text">3 à 20 caractères : lettres, chiffres ou _</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="label" for="email">Email</label>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [class.invalid]="showError('email')"
+      />
+      @if (showError('email')) {
+        <span class="error-text">✖ Email invalide.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="label" for="password">Mot de passe</label>
+      <input
+        id="password"
+        class="input"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        [class.valid]="form.controls.password.valid"
+      />
+      @if (form.controls.password.value) {
+        <div class="meter-row">
+          <div class="meter" aria-hidden="true">
+            @for (i of [1, 2, 3]; track i) {
+              <span [class.on]="i <= score()"></span>
+            }
+          </div>
+          <span class="meter-label" [class.ok]="score() === 3">{{ scoreLabel() }}</span>
+        </div>
+      }
+      <ul class="rules">
+        <li [class.ok]="checks().minLength">{{ checks().minLength ? '✔' : '✖' }} 8 caractères minimum</li>
+        <li [class.ok]="checks().digit">{{ checks().digit ? '✔' : '✖' }} au moins un chiffre</li>
+        <li [class.ok]="checks().special">{{ checks().special ? '✔' : '✖' }} au moins un caractère spécial</li>
+      </ul>
+    </div>
+
+    <div class="field">
+      <label class="label" for="confirm">Confirmer</label>
+      <input
+        id="confirm"
+        class="input"
+        type="password"
+        formControlName="confirm"
+        autocomplete="new-password"
+        [class.invalid]="form.hasError('matchFields')"
+        [class.valid]="form.controls.confirm.value && !form.hasError('matchFields')"
+      />
+      @if (form.hasError('matchFields')) {
+        <span class="error-text">✖ Les mots de passe ne correspondent pas.</span>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="alert" role="alert">✖ {{ error() }}</div>
+    }
+
+    <button type="submit" class="btn btn-block" [disabled]="form.invalid || submitting()">
+      {{ submitting() ? 'Création…' : 'Créer mon joueur' }}
+    </button>
+    <p class="switch">Déjà un joueur ? <a routerLink="/login">CONTINUER</a></p>
+  </form>
+</section>
