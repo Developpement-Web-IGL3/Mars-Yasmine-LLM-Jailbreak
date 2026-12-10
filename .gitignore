@@ -1,0 +1,17 @@
+# Dépendances et builds
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Secrets : ne jamais versionner
+.env
+.env.*
+!.env.example
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
