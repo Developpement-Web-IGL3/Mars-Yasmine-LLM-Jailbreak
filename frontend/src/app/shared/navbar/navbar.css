@@ -64,3 +64,6 @@
 .logout:hover {
   color: var(--red);
 }
+.links a.admin-tag {
+  color: var(--black);
+}
