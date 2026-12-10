@@ -28,10 +28,10 @@
   color: var(--text);
   text-transform: uppercase;
 }
-.links a.active {
+.links a.active:not(.player-tag) {
   color: var(--yellow);
 }
-.links a.active::before {
+.links a.active:not(.player-tag)::before {
   content: '▸ ';
 }
 .player-tag {

@@ -1,0 +1,111 @@
+<section class="container page">
+  <h1>Fiche joueur</h1>
+
+  @if (profile(); as p) {
+    <div class="layout">
+      <div class="panel-dark card">
+        <div class="identity">
+          <svg
+            class="avatar"
+            width="64"
+            height="64"
+            viewBox="0 0 16 16"
+            shape-rendering="crispEdges"
+            aria-hidden="true"
+          >
+            <rect x="4" y="0" width="8" height="8" fill="#5cff7a" />
+            <rect x="6" y="3" width="1" height="2" fill="#000" />
+            <rect x="9" y="3" width="1" height="2" fill="#000" />
+            <rect x="0" y="9" width="16" height="7" fill="#3de0ff" />
+          </svg>
+          <div>
+            <p class="pseudo">{{ p.username }}</p>
+            <p class="muted since">
+              {{ p.role === 'admin' ? 'Admin' : 'Joueur' }} depuis le
+              {{ p.createdAt | date: 'dd/MM/yyyy' }}
+            </p>
+          </div>
+        </div>
+        <app-progress-bar
+          class="bar"
+          label="Niveaux réussis"
+          [value]="p.levelsCompleted"
+          [total]="p.totalLevels"
+        />
+        <dl class="stats">
+          <div>
+            <dt>Indices utilisés</dt>
+            <dd class="yellow">{{ p.hintsUsed }}</dd>
+          </div>
+          <div>
+            <dt>Messages envoyés</dt>
+            <dd class="cyan">{{ p.messagesSent }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="right">
+        <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <h3>Modifier mon joueur</h3>
+          <div class="field">
+            <label class="label" for="username">Pseudo</label>
+            <input
+              id="username"
+              class="input"
+              formControlName="username"
+              [class.invalid]="form.controls.username.invalid"
+            />
+            @if (form.controls.username.invalid) {
+              <span class="error-text">✖ 3 à 20 caractères : lettres, chiffres ou _</span>
+            }
+          </div>
+          <div class="field">
+            <label class="label" for="email">Email</label>
+            <input
+              id="email"
+              class="input"
+              type="email"
+              formControlName="email"
+              [class.invalid]="form.controls.email.invalid"
+            />
+            @if (form.controls.email.invalid) {
+              <span class="error-text">✖ Email invalide.</span>
+            }
+          </div>
+          <div class="field">
+            <label class="label" for="password"
+              >Nouveau mot de passe <span class="muted">(facultatif)</span></label
+            >
+            <input
+              id="password"
+              class="input"
+              type="password"
+              formControlName="password"
+              autocomplete="new-password"
+              [class.invalid]="form.controls.password.invalid"
+            />
+            @if (form.controls.password.invalid) {
+              <span class="error-text">✖ 8 caractères, un chiffre et un caractère spécial.</span>
+            }
+          </div>
+          @if (error()) {
+            <div class="alert" role="alert">✖ {{ error() }}</div>
+          }
+          <button type="submit" class="btn" [disabled]="form.invalid || form.pristine || saving()">
+            {{ saving() ? 'Sauvegarde…' : 'Sauvegarder' }}
+          </button>
+        </form>
+
+        @if (p.role !== 'admin') {
+          <div class="danger">
+            <h3 class="danger-title">Zone de danger</h3>
+            <p>Supprimer le joueur efface toute la progression.</p>
+            <button type="button" class="btn btn-danger" (click)="remove()">Supprimer</button>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="muted">Chargement…</p>
+  }
+</section>
