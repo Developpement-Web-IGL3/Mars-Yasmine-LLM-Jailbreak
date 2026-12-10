@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { notFound, errorHandler } from './middleware/errors.js';
+import { authRouter } from './routes/auth.js';
 
 /**
  * Construit l'application Express sans démarrer le serveur :
@@ -29,6 +30,8 @@ export function createApp() {
    *             example: { status: ok }
    */
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+
+  app.use('/api/auth', authRouter);
 
   app.use(notFound);
   app.use(errorHandler);
