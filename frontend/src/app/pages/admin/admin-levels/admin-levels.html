@@ -1,0 +1,43 @@
+<section class="container page">
+  <app-admin-tabs />
+
+  <header class="head">
+    <h1>Mode éditeur</h1>
+    <a routerLink="/admin/levels/new" class="btn btn-green">+ Nouveau niveau</a>
+  </header>
+
+  <div class="panel-dark scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Niv</th>
+          <th>Nom</th>
+          <th>Code</th>
+          <th>Diff.</th>
+          <th class="right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (level of levelService.levels(); track level.id) {
+          <tr>
+            <td class="cyan">{{ level.number < 10 ? '0' + level.number : level.number }}</td>
+            <td class="upper">{{ level.name }}</td>
+            <td class="yellow code">{{ level.secret | mask }}</td>
+            <td class="stars">{{ level.difficulty | stars }}</td>
+            <td class="right actions">
+              <a [routerLink]="['/admin/levels', level.id, 'edit']" class="small-btn edit"
+                >Éditer</a
+              >
+              <button type="button" class="small-btn delete" (click)="remove(level)">Suppr.</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted">Aucun niveau. Crée le premier !</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted note">Les codes secrets sont masqués par le pipe « mask ».</p>
+</section>

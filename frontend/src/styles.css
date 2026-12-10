@@ -292,6 +292,7 @@ textarea.input {
   border-collapse: collapse;
 }
 .table th {
+  text-transform: uppercase;
   font-family: var(--font-pixel);
   font-size: 10px;
   color: var(--pink);

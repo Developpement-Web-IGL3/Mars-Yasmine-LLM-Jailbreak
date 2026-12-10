@@ -1,0 +1,62 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.head h1 {
+  margin: 0;
+}
+.scroll {
+  overflow-x: auto;
+}
+.cyan {
+  color: var(--cyan);
+}
+.yellow {
+  color: var(--yellow);
+}
+.code {
+  letter-spacing: 2px;
+}
+.upper {
+  text-transform: uppercase;
+}
+.right {
+  text-align: right !important;
+}
+.actions {
+  white-space: nowrap;
+}
+.small-btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 20px;
+  text-transform: uppercase;
+  background: none;
+  border: 2px solid currentColor;
+  padding: 2px 10px;
+  margin-left: 10px;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+.edit {
+  color: var(--cyan);
+}
+.delete {
+  color: var(--red);
+}
+.small-btn:hover {
+  color: var(--black);
+}
+.edit:hover {
+  background: var(--cyan);
+}
+.delete:hover {
+  background: var(--red);
+}
+.note {
+  margin-top: 16px;
+}
