@@ -1,0 +1,45 @@
+<section class="container page">
+  <form class="panel auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h1>Continuer</h1>
+    <p class="subtitle">Joueurs et admins se connectent ici.</p>
+
+    <div class="field">
+      <label class="label" for="email">Email</label>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [class.invalid]="form.controls.email.touched && form.controls.email.invalid"
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="error-text">✖ Email invalide.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="label" for="password">Mot de passe</label>
+      <input
+        id="password"
+        class="input"
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+      />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="error-text">✖ Mot de passe requis.</span>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="alert" role="alert">✖ {{ error() }}</div>
+    }
+
+    <button type="submit" class="btn btn-block" [disabled]="submitting()">
+      {{ submitting() ? 'Connexion…' : '▶ Se connecter' }}
+    </button>
+    <p class="switch">Pas de compte ? <a routerLink="/register">NOUVELLE PARTIE</a></p>
+  </form>
+</section>
