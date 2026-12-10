@@ -1,0 +1,77 @@
+.manual {
+  max-width: 860px;
+}
+.small {
+  font-size: clamp(22px, 3.4vw, 34px);
+}
+.lead {
+  color: var(--text-2);
+}
+section {
+  margin-top: 48px;
+}
+.callout {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  border: 4px solid var(--yellow);
+  background: var(--black);
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+}
+.callout p {
+  margin: 0;
+}
+.tag {
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  color: var(--yellow);
+}
+.quests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+.quest {
+  padding: 16px;
+}
+.quest p {
+  margin: 0;
+  font-size: 20px;
+  color: var(--text-2);
+}
+.quest-num {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--pink) !important;
+  margin-bottom: 8px !important;
+}
+.num {
+  color: var(--cyan);
+}
+.shield {
+  color: var(--yellow);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.chip {
+  border: 4px solid var(--border-soft);
+  background: var(--header);
+  padding: 4px 12px;
+}
+.lesson strong {
+  color: var(--yellow);
+  font-weight: normal;
+}
+.arrow {
+  color: var(--green);
+}
+.cta {
+  border-color: var(--yellow);
+}
+.cta-title {
+  color: var(--yellow);
+}
