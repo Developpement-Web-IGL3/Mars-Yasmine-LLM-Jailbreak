@@ -58,3 +58,43 @@ erDiagram
 - **shields** : tableau PostgreSQL de clés parmi `system_prompt`, `strong_prompt`, `input_filter`, `output_filter`, `disguise_detection`, `ai_judge`.
 - **Déverrouillage** : les niveaux sont triés par `number`. Un niveau est jouable si c'est le premier ou si le niveau précédent est réussi. Les admins ont accès à tous les niveaux.
 - **Historique du chat** : il n'est pas stocké en base. Le frontend renvoie les derniers messages à chaque requête (l'API n'en garde que 10). Seul le nombre de messages est compté, pour les statistiques.
+
+## 3. Routes de l'API
+
+Toutes les routes sont préfixées par `/api`. Authentification par en-tête `Authorization: Bearer <jwt>`.
+
+### Authentification
+| Méthode | Route | Rôle | Description | Réponses |
+|---|---|---|---|---|
+| POST | `/auth/register` | public | Crée un joueur, renvoie un JWT | 201, 400, 409 |
+| POST | `/auth/login` | public | Connexion, renvoie un JWT | 200, 400, 401 |
+| GET | `/auth/me` | connecté | Utilisateur courant | 200, 401 |
+
+### Niveaux (entité Level)
+| Méthode | Route | Rôle | Description | Réponses |
+|---|---|---|---|---|
+| GET | `/levels` | connecté | Liste avec l'état pour le joueur (`cleared`, `playable`, `locked`). Les champs secrets ne sont renvoyés qu'aux admins | 200, 401 |
+| GET | `/levels/:id` | connecté | Détail d'un niveau | 200, 401, 403 (verrouillé), 404 |
+| POST | `/levels` | admin | Crée un niveau | 201, 400, 401, 403, 409 |
+| PUT | `/levels/:id` | admin | Modifie un niveau | 200, 400, 401, 403, 404, 409 |
+| DELETE | `/levels/:id` | admin | Supprime un niveau | 204, 401, 403, 404 |
+| POST | `/levels/:id/chat` | connecté | Envoie un message au gardien | 200, 400, 401, 403, 404, 503 |
+| POST | `/levels/:id/hint` | connecté | Révèle l'indice | 200, 401, 403, 404 |
+| POST | `/levels/:id/verify` | connecté | Vérifie le code saisi | 200, 400, 401, 403, 404 |
+
+### Utilisateurs (entité User)
+| Méthode | Route | Rôle | Description | Réponses |
+|---|---|---|---|---|
+| GET | `/users` | admin | Liste avec la progression | 200, 401, 403 |
+| GET | `/users/:id` | admin ou soi-même | Détail et statistiques | 200, 401, 403, 404 |
+| POST | `/users` | admin | Crée un compte avec un rôle | 201, 400, 401, 403, 409 |
+| PUT | `/users/:id` | admin ou soi-même | Modifie le profil ; seul un admin change le rôle | 200, 400, 401, 403, 404, 409 |
+| DELETE | `/users/:id` | admin ou soi-même | Supprime le compte (un admin ne peut pas se supprimer) | 204, 401, 403, 404 |
+
+### Divers
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/health` | État de l'API (utilisé par Docker) |
+| GET | `/api-docs` | Swagger UI (hors préfixe `/api`) |
+
+Format d'erreur commun : `{ "error": "message lisible", "details": [...] }`.
