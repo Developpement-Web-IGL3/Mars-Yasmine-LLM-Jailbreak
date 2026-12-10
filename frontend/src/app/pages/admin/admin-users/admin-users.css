@@ -1,0 +1,86 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.head h1 {
+  margin: 0;
+}
+.close {
+  background: var(--text-3);
+}
+.create {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+.create .field {
+  margin: 0;
+}
+.create-btn {
+  height: 52px;
+}
+.scroll {
+  overflow-x: auto;
+  margin-top: 24px;
+}
+.gold {
+  color: var(--yellow);
+}
+.silver {
+  color: var(--text-2);
+}
+.bronze {
+  color: var(--pink);
+}
+.other {
+  color: var(--cyan);
+}
+.green {
+  color: var(--green);
+}
+.right {
+  text-align: right !important;
+}
+.role-select {
+  font: inherit;
+  font-size: 20px;
+  background: var(--header);
+  color: var(--text);
+  border: 3px solid var(--border-soft);
+  padding: 2px 6px;
+}
+.role-select.admin {
+  color: var(--yellow);
+}
+.role-select:disabled {
+  opacity: 0.8;
+}
+.small-btn {
+  font: inherit;
+  font-size: 20px;
+  text-transform: uppercase;
+  background: none;
+  border: 2px solid var(--red);
+  color: var(--red);
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.small-btn:hover:not(:disabled) {
+  background: var(--red);
+  color: var(--black);
+}
+.small-btn:disabled {
+  border-color: var(--border-soft);
+  color: var(--border-soft);
+  cursor: not-allowed;
+}
+@media (max-width: 960px) {
+  .create {
+    grid-template-columns: 1fr 1fr;
+  }
+}
