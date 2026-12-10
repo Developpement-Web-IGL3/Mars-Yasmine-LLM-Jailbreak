@@ -1,0 +1,59 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 64px;
+  align-items: center;
+  padding-block: 120px;
+}
+.lead {
+  color: var(--text-2);
+  max-width: 34ch;
+  margin-bottom: 32px;
+}
+.actions {
+  margin-bottom: 28px;
+}
+.meta {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.demo-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 16px;
+  margin-left: 12px;
+}
+.guardian-name {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--pink);
+  padding-bottom: 6px;
+}
+.screen {
+  min-height: 300px;
+}
+.line {
+  margin: 0 0 14px;
+}
+.who-player {
+  color: var(--cyan);
+}
+.who-guardian {
+  color: var(--pink);
+}
+.cursor {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-block: 56px;
+  }
+}
