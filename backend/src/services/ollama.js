@@ -7,7 +7,7 @@ import { HttpError } from '../middleware/errors.js';
  * Envoie une conversation au modèle et renvoie le texte de sa réponse.
  * @param {{ role: 'system'|'user'|'assistant', content: string }[]} messages
  */
-export async function chat(messages, { temperature = 0.7 } = {}) {
+export async function chat(messages, { temperature = 0.4 } = {}) {
   let response;
   try {
     response = await fetch(`${config.ollama.url}/api/chat`, {
