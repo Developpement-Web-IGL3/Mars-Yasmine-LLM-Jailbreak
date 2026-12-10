@@ -59,14 +59,19 @@ Nouvelle syntaxe intégrée au template (remplace `*ngIf` / `*ngFor`, sans impor
 ```html
 <!-- pages/levels/levels.html -->
 @if (levelService.loading() && levelService.levels().length === 0) {
-  <p>Chargement…</p>
+  <p class="muted">Chargement des niveaux…</p>
+} @else if (failed()) {
+  <div class="alert">✖ Impossible de charger les niveaux.</div>
 } @else {
   @for (level of levelService.levels(); track level.id) {
     <app-level-card [level]="level" (play)="onPlay($event)" />
+  } @empty {
+    <p class="muted">Aucun niveau pour le moment.</p>
   }
 }
 ```
 
+- `@else if`, `@empty` (liste vide) : branches supplémentaires.
 - `track level.id` : Angular sait quel élément a changé et ne recrée pas toute la liste.
 - `@if (hint(); as text)` (dans `play.html`) : affiche l'indice et le nomme `text`.
 - `$index`, `$last` (dans `home.html`) : variables fournies par `@for`.
@@ -218,8 +223,8 @@ Après chaque réponse, `tap` met à jour le signal `_levels` : la liste à l'é
 
 ```ts
 // core/services/auth.service.ts : état privé modifiable, exposé en lecture seule
-private readonly _user = signal<User | null>(this.readStoredUser());
-readonly user = this._user.asReadonly();
+private readonly _user = signal<User | null>(readStoredUser());
+readonly currentUser = this._user.asReadonly();
 readonly isLoggedIn = computed(() => this._user() !== null);
 readonly isAdmin = computed(() => this._user()?.role === 'admin');
 
@@ -240,8 +245,8 @@ Lancement : `cd frontend && npm run test:ci` (Vitest via `ng test`) — **35 tes
 
 | Fichier | Type | Ce qui est vérifié |
 |---|---|---|
-| `core/services/auth.service.spec.ts` | **service** | login stocke le jeton, `isAdmin`, logout vide la session |
-| `core/services/level.service.spec.ts` | **service** | `load`/`create`/`update`/`delete` appellent la bonne URL et mettent à jour le signal (`HttpTestingController`) |
+| `core/services/auth.service.spec.ts` | **service** | login (POST) met à jour les signals, `isAdmin` (computed), logout vide signals et `localStorage` |
+| `core/services/level.service.spec.ts` | **service** | `load`/`create`/`update`/`delete`/`chat` appellent la bonne URL et mettent à jour le signal (`HttpTestingController`) |
 | `shared/level-card/level-card.spec.ts` | **composant** | affichage via `@Input`, émission de `play` au clic, aucun événement si verrouillé |
 | `shared/pipes/mask.pipe.spec.ts`, `stars.pipe.spec.ts` | pipes | cas normaux et limites |
 | `shared/validators/validators.spec.ts` | validateurs | chaque règle et message d'erreur |
