@@ -1,0 +1,108 @@
+<section class="container page">
+  <app-admin-tabs />
+
+  <header class="head">
+    <h1>Tableau des joueurs</h1>
+    <a routerLink="/levels" class="btn btn-sm close">✖ Fermer</a>
+  </header>
+
+  <form class="panel create" [formGroup]="form" (ngSubmit)="create()" novalidate>
+    <div class="field">
+      <label class="label" for="u-username">Pseudo</label>
+      <input
+        id="u-username"
+        class="input"
+        formControlName="username"
+        [class.invalid]="form.controls.username.touched && form.controls.username.invalid"
+      />
+    </div>
+    <div class="field">
+      <label class="label" for="u-email">Email</label>
+      <input
+        id="u-email"
+        class="input"
+        type="email"
+        formControlName="email"
+        [class.invalid]="form.controls.email.touched && form.controls.email.invalid"
+      />
+    </div>
+    <div class="field">
+      <label class="label" for="u-password">Mot de passe</label>
+      <input
+        id="u-password"
+        class="input"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+      />
+    </div>
+    <div class="field">
+      <label class="label" for="u-role">Rôle</label>
+      <select id="u-role" class="input" formControlName="role">
+        <option value="player">Joueur</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-green create-btn" [disabled]="form.invalid">+ Créer</button>
+  </form>
+  @if (form.touched && form.invalid) {
+    <p class="error-text">
+      ✖ Pseudo 3 à 20 caractères (lettres, chiffres, _) · email valide · mot de passe de 8 caractères avec un chiffre
+      et un caractère spécial.
+    </p>
+  }
+  @if (error()) {
+    <div class="alert" role="alert">✖ {{ error() }}</div>
+  }
+
+  <div class="panel-dark scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Rang</th>
+          <th>Pseudo</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Niveaux</th>
+          <th>Inscrit</th>
+          <th class="right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of userService.users(); track user.id; let i = $index) {
+          <tr>
+            <td [class]="rankClass(i)">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</td>
+            <td>
+              {{ user.username }}
+              @if (isMe(user)) {
+                <span class="muted">(vous)</span>
+              }
+            </td>
+            <td class="muted">{{ user.email }}</td>
+            <td>
+              <select
+                class="role-select"
+                [class.admin]="user.role === 'admin'"
+                [value]="user.role"
+                [disabled]="isMe(user)"
+                [attr.aria-label]="'Rôle de ' + user.username"
+                (change)="changeRole(user, $event)"
+              >
+                <option value="player">Joueur</option>
+                <option value="admin">Admin</option>
+              </select>
+            </td>
+            <td class="green">{{ user.levelsCompleted }}/{{ user.totalLevels }}</td>
+            <td class="muted">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+            <td class="right">
+              <button type="button" class="small-btn delete" [disabled]="isMe(user)" (click)="remove(user)">
+                Suppr.
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
