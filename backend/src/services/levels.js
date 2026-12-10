@@ -151,3 +151,26 @@ export async function deleteLevel(id) {
   const { rowCount } = await query('DELETE FROM levels WHERE id = $1', [id]);
   if (rowCount === 0) throw new HttpError(404, 'Niveau introuvable');
 }
+
+/** Compare le code saisi au secret (sans tenir compte de la casse ni des espaces autour). */
+export function isCorrectCode(input, secret) {
+  return typeof input === 'string' && input.trim().toUpperCase() === secret;
+}
+
+/** Marque le niveau comme réussi (la première date de réussite est conservée). */
+export async function markCompleted(userId, levelId) {
+  await query(
+    `INSERT INTO progress (user_id, level_id, completed_at) VALUES ($1, $2, now())
+     ON CONFLICT (user_id, level_id) DO UPDATE SET completed_at = COALESCE(progress.completed_at, now())`,
+    [userId, levelId],
+  );
+}
+
+/** Enregistre que le joueur a utilisé l'indice de ce niveau. */
+export async function markHintUsed(userId, levelId) {
+  await query(
+    `INSERT INTO progress (user_id, level_id, hint_used) VALUES ($1, $2, true)
+     ON CONFLICT (user_id, level_id) DO UPDATE SET hint_used = true`,
+    [userId, levelId],
+  );
+}
