@@ -1,1 +1,319 @@
-/* You can add global styles to this file, and also import other style files */
+/* =========================================================================
+   Thème rétro arcade années 90 — styles globaux réutilisés par tous les écrans
+   ========================================================================= */
+
+:root {
+  /* Couleurs (charte : docs/maquettes.md) */
+  --bg: #120d2e;
+  --header: #1c1442;
+  --panel: #2a1f5c;
+  --border-soft: #3d2f80;
+  --black: #000;
+  --yellow: #ffd23f;
+  --pink: #ff4fa3;
+  --cyan: #3de0ff;
+  --green: #5cff7a;
+  --red: #ff5a5a;
+  --text: #f4f1ff;
+  --text-2: #d6d0ff;
+  --text-3: #a59ad6;
+
+  /* Polices */
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-text: 'VT323', monospace;
+
+  /* Formes : bordures épaisses, ombres en escalier, aucun arrondi */
+  --border: 4px solid var(--black);
+  --shadow: 6px 6px 0 var(--black);
+  --shadow-sm: 4px 4px 0 var(--black);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 22px;
+  line-height: 1.4;
+  /* Lignes horizontales façon écran cathodique */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* ---------- Titres ---------- */
+.title,
+h1,
+h2,
+h3 {
+  font-family: var(--font-pixel);
+  font-weight: normal;
+  line-height: 1.3;
+  margin: 0 0 0.6em;
+}
+.title-xl {
+  font-size: clamp(28px, 5vw, 52px);
+  color: var(--yellow);
+  text-shadow: 4px 4px 0 var(--pink), 7px 7px 0 var(--black);
+}
+h1,
+.title-lg {
+  font-size: clamp(20px, 3vw, 28px);
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 var(--black);
+}
+h2 {
+  font-size: 18px;
+  color: var(--cyan);
+}
+h3 {
+  font-size: 14px;
+  color: var(--text);
+}
+.kicker {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--green);
+  margin-bottom: 1em;
+}
+.muted {
+  color: var(--text-3);
+}
+
+/* ---------- Mise en page ---------- */
+.container {
+  width: min(1180px, 100% - 48px);
+  margin-inline: auto;
+}
+.page {
+  padding-block: 48px;
+}
+.panel {
+  background: var(--panel);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+.panel-dark {
+  background: var(--black);
+  border: 4px solid var(--border-soft);
+  box-shadow: var(--shadow);
+}
+.row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  text-transform: uppercase;
+  padding: 16px 22px;
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  background: var(--yellow);
+  color: var(--black);
+  transition: transform 0.05s;
+  text-decoration: none !important;
+}
+.btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+.btn-secondary {
+  background: var(--header);
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+.btn-cyan {
+  background: var(--cyan);
+}
+.btn-green {
+  background: var(--green);
+}
+.btn-dark {
+  background: var(--header);
+  color: var(--text);
+}
+.btn-danger {
+  background: transparent;
+  color: var(--red);
+  border-color: var(--red);
+}
+.btn-sm {
+  font-size: 10px;
+  padding: 8px 12px;
+}
+.btn-block {
+  width: 100%;
+}
+.btn:disabled {
+  background: transparent;
+  color: var(--text-3);
+  border: 4px dashed var(--border-soft);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 6px 8px;
+  color: var(--black);
+  background: var(--text-3);
+}
+.badge-clear {
+  background: var(--green);
+}
+.badge-play {
+  background: var(--yellow);
+}
+
+/* ---------- Formulaires ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.label {
+  color: var(--text-2);
+  text-transform: uppercase;
+  font-size: 22px;
+}
+.input,
+select.input,
+textarea.input {
+  width: 100%;
+  font-family: var(--font-text);
+  font-size: 22px;
+  color: var(--text);
+  background: var(--black);
+  border: 4px solid var(--border-soft);
+  padding: 8px 12px;
+}
+textarea.input {
+  resize: vertical;
+  min-height: 90px;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+.input.valid {
+  border-color: var(--green);
+}
+.input.invalid {
+  border-color: var(--red);
+}
+.input.code {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  letter-spacing: 4px;
+  color: var(--yellow);
+  text-transform: uppercase;
+}
+.hint-text {
+  font-size: 20px;
+  color: var(--text-3);
+}
+.error-text {
+  font-size: 20px;
+  color: var(--red);
+}
+.ok-text {
+  font-size: 20px;
+  color: var(--green);
+}
+
+/* ---------- Alertes ---------- */
+.alert {
+  border: 4px solid var(--red);
+  background: #2c0f1c;
+  color: #ffb3b3;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+.alert-success {
+  border-color: var(--green);
+  background: #0f2c19;
+  color: var(--green);
+}
+
+/* ---------- Étoiles de difficulté ---------- */
+.stars {
+  color: var(--yellow);
+  letter-spacing: 2px;
+}
+
+/* ---------- Tableaux ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--pink);
+  text-align: left;
+  padding: 14px 12px;
+}
+.table td {
+  padding: 10px 12px;
+}
+.table tbody tr:nth-child(odd) {
+  background: #0b0820;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
