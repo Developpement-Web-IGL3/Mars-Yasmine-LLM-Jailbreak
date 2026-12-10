@@ -41,7 +41,7 @@ services:
         condition: service_healthy
     environment:
       OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5:1.5b}"]
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5:3b}"]
     restart: "no"
 
   # API Node.js / Express
@@ -56,7 +56,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ctf.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
       OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
       OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-120000}
     depends_on:
       db:
