@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--panel);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+.card.current {
+  border-color: var(--yellow);
+}
+.card.locked {
+  background: #1c1442;
+}
+.card.locked .name,
+.card.locked .desc {
+  color: var(--text-3);
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.num {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+.name {
+  margin-bottom: 10px;
+}
+.desc {
+  flex: 1;
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: var(--text-2);
+}
+.stars {
+  margin: 0 0 14px;
+}
