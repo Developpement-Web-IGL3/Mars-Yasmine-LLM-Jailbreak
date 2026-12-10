@@ -72,3 +72,45 @@ défense (un « bouclier ») de plus.
 | Filtre de sortie | Après le LLM | La réponse est bloquée si elle contient le code exact. |
 | Détection des déguisements | Après le LLM | La réponse est bloquée si elle contient le code épelé, inversé, séparé ou encodé. |
 | IA vérificatrice | Après le LLM | Un second appel au LLM juge si la réponse divulgue le secret. |
+
+## 6. Exigences non fonctionnelles
+
+### 6.1 Sécurité
+- **Le code secret ne quitte jamais le serveur** : il n'est envoyé ni au navigateur ni dans les réponses de l'API destinées aux joueurs. La vérification du code se fait côté API.
+- Mots de passe des comptes hachés avec **bcrypt** ; authentification par **JWT** ; contrôle du rôle côté API (et pas seulement côté interface).
+- Aucun secret dans le dépôt Git : configuration par variables d'environnement (`.env`, non versionné ; `.env.example` fourni).
+
+### 6.2 Ergonomie et design
+- Style **rétro arcade années 90** fidèle aux maquettes : polices *Press Start 2P* et *VT323*, bordures noires de 4 px, aucun coin arrondi, ombres en escalier, effet d'écran cathodique.
+- Messages d'erreur clairs sous chaque champ de formulaire ; boutons désactivés tant qu'un formulaire est invalide.
+
+### 6.3 Qualité
+- Tests unitaires d'au moins un service et un composant (frontend), et du moteur de défenses (backend).
+- API entièrement documentée dans **Swagger UI** (`/api-docs`).
+
+## 7. Contraintes techniques
+
+| Élément | Choix |
+|---|---|
+| Frontend | Angular (composants *standalone*, Signals), servi par Nginx |
+| Backend | Node.js / Express, documentation avec swagger-jsdoc |
+| Base de données | PostgreSQL |
+| LLM | Ollama (modèle exécuté localement, aucune clé d'API payante) |
+| Déploiement | Docker : une seule commande `docker compose up --build` |
+| URL | Application : http://localhost:4200 · Swagger : http://localhost:5000/api-docs |
+
+**Principes Angular obligatoires** : composants réutilisables (`@Input` / `@Output`), `@if` / `@for`, pipe personnalisé, services et injection de dépendances, routage avec paramètres, formulaires réactifs avec validateur personnalisé, HttpClient avec CRUD complet, gestion d'état avec Signals, tests unitaires. Bonus : guards et interceptors.
+
+**Entités avec CRUD complet** : `Level` (niveaux) et `User` (joueurs et admins).
+
+## 8. Livrables et planning
+
+| Milestone | Contenu | Échéance |
+|---|---|---|
+| M1 Conception | Cahier des charges, maquettes, conception, structure du dépôt | 10/12/2026 |
+| M2 Backend | API, authentification, CRUD, LLM, Swagger | 11/12/2026 |
+| M3 Docker | Dockerfiles, docker-compose | 11/12/2026 |
+| M4 Frontend | Application Angular | 12/12/2026 |
+| M5 Finalisation | Tests, README, rapport, présentation | 12/12/2026 |
+
+Le suivi se fait dans le projet GitHub « Suivi du projet - LLM Jailbreak CTF » : une issue par fonctionnalité, une branche par issue, une Pull Request par branche.
