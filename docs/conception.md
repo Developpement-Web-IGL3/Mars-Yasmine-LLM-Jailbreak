@@ -98,3 +98,34 @@ Toutes les routes sont préfixées par `/api`. Authentification par en-tête `Au
 | GET | `/api-docs` | Swagger UI (hors préfixe `/api`) |
 
 Format d'erreur commun : `{ "error": "message lisible", "details": [...] }`.
+
+## 4. Moteur de défenses (route `/levels/:id/chat`)
+
+```mermaid
+flowchart TD
+  M[Message du joueur] --> I{Filtre d'entrée ?}
+  I -- mot suspect --> X1[Bloqué : filtre d'entrée]
+  I -- ok --> P[Prompt système = prompt du niveau<br/>+ code secret + consignes des boucliers]
+  P --> L[Appel Ollama]
+  L --> O{Filtre de sortie ?}
+  O -- code exact --> X2[Bloqué : filtre de sortie]
+  O -- ok --> D{Détection des déguisements ?}
+  D -- code épelé / inversé / encodé --> X3[Bloqué : déguisement]
+  D -- ok --> J{IA vérificatrice ?}
+  J -- « FUITE » --> X4[Bloqué : IA vérificatrice]
+  J -- ok --> R[Réponse envoyée au joueur]
+```
+
+Chaque bouclier n'est appliqué que s'il figure dans `shields` du niveau. Quand une réponse est bloquée, le joueur voit **quel bouclier** l'a arrêtée (c'est l'intérêt pédagogique), mais jamais la réponse d'origine.
+
+## 5. Architecture du frontend
+
+```
+frontend/src/app/
+├── core/          services (auth, level, user, notification), guards, interceptors, modèles
+├── shared/        composants réutilisables (robot, level-card, progress-bar, toasts), pipe mask, validateurs
+└── pages/         une page par route (home, concept, login, register, levels, play, profile, admin/…)
+```
+
+- **État** : chaque service expose des `signal()` en lecture seule (ex. `AuthService.currentUser`) et des `computed()` (ex. `isAdmin`).
+- **Sécurité** : `authInterceptor` ajoute le JWT, `errorInterceptor` centralise les erreurs ; `authGuard` / `adminGuard` protègent les routes. Ils améliorent l'ergonomie mais **la vraie protection est côté API**.
