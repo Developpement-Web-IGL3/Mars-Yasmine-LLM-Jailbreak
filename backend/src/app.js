@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
 import { levelsRouter } from './routes/levels.js';
+import { usersRouter } from './routes/users.js';
 
 /**
  * Construit l'application Express sans démarrer le serveur :
@@ -34,6 +35,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api/levels', levelsRouter);
+  app.use('/api/users', usersRouter);
 
   app.use(notFound);
   app.use(errorHandler);
