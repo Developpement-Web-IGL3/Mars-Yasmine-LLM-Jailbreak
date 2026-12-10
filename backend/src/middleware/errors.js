@@ -33,12 +33,14 @@ export function errorHandler(err, req, res, next) {
     };
     return res.status(409).json({ error: messages[err.constraint] ?? 'Cette valeur est déjà utilisée' });
   }
-  const status = err.status ?? 500;
-  if (status >= 500) {
+  // Une erreur inattendue (bug) ne doit pas révéler de détails techniques au client.
+  const expected = err instanceof HttpError;
+  if (!expected) {
     console.error(err);
   }
+  const status = expected ? err.status : 500;
   res.status(status).json({
-    error: status >= 500 ? 'Erreur interne du serveur' : err.message,
+    error: expected ? err.message : 'Erreur interne du serveur',
     ...(err.details ? { details: err.details } : {}),
   });
 }
