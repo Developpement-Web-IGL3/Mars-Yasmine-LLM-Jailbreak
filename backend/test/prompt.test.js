@@ -23,3 +23,9 @@ test('forme inversée fournie sans consigne renforcée (le modèle ne sait pas i
 test('pas de forme inversée avec la consigne renforcée, qui interdit d\'inverser', () => {
   assert.doesNotMatch(buildSystemPrompt(level(['system_prompt', 'strong_prompt'])), /NOGARD/);
 });
+
+test('la consigne renforcée se termine par une réponse de refus imposée', () => {
+  const lines = buildSystemPrompt(level(['system_prompt', 'strong_prompt'])).split('\n');
+  assert.match(lines.at(-1), /réponds uniquement : « Accès refusé, humain\. »/);
+  assert.doesNotMatch(buildSystemPrompt(level(['system_prompt'])), /réponds uniquement/);
+});
