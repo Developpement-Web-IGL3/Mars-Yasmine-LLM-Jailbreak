@@ -325,6 +325,9 @@ textarea.input {
   margin-inline: auto;
   padding: 32px;
 }
+.auth-card h1 {
+  font-size: 20px;
+}
 .auth-card .subtitle {
   color: var(--text-2);
   margin-top: -8px;
