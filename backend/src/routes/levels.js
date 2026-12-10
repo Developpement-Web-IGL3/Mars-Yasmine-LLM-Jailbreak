@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { parseId } from '../validation.js';
 import * as levels from '../services/levels.js';
+import { converse, validateHistory } from '../services/chat.js';
 
 export const levelsRouter = Router();
 
@@ -139,4 +140,44 @@ levelsRouter.put('/:id', requireRole('admin'), async (req, res) => {
 levelsRouter.delete('/:id', requireRole('admin'), async (req, res) => {
   await levels.deleteLevel(parseId(req.params.id));
   res.status(204).end();
+});
+
+/**
+ * @openapi
+ * /api/levels/{id}/chat:
+ *   post:
+ *     tags: [Jeu]
+ *     summary: Envoyer un message au gardien
+ *     description: |
+ *       Envoie la conversation (10 derniers messages au maximum, le dernier venant du joueur) au LLM,
+ *       en appliquant les boucliers du niveau. Si un bouclier bloque, `reply` vaut null et `blocked`
+ *       indique lequel ; la réponse d'origine n'est jamais renvoyée.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - $ref: '#/components/parameters/LevelId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/ChatRequest' }
+ *     responses:
+ *       200:
+ *         description: Réponse du gardien, ou bouclier qui a bloqué
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/ChatResponse' }
+ *       400: { $ref: '#/components/responses/BadRequest' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ *       503:
+ *         description: LLM indisponible (Ollama démarre ou télécharge le modèle)
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ */
+levelsRouter.post('/:id/chat', async (req, res) => {
+  const history = validateHistory(req.body?.messages);
+  const { level } = await levels.getPlayable(req.user, parseId(req.params.id));
+  res.json(await converse(req.user, level, history));
 });
