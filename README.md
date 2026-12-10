@@ -80,7 +80,7 @@ flowchart LR
 | `backend/` | API REST (`src/routes`, `src/services`, `src/db`, `test/`) |
 | `docs/` | [Cahier des charges](docs/cahier-des-charges.md), [maquettes](docs/maquettes.md), [conception](docs/conception.md), [principes Angular](docs/principes-angular.md) |
 | `rapport/` | Rapport PDF |
-| `presentation/` | Support de soutenance |
+| `presentation/` | Rapport et support de soutenance (PDF) |
 | `docker-compose.yml` | Les 4 services + téléchargement du modèle |
 | `.env.example` | Modèle de configuration, sans secret |
 
