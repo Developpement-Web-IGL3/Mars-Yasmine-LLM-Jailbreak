@@ -1,0 +1,124 @@
+@if (unavailable()) {
+  <app-game-over />
+} @else if (level(); as level) {
+  <section class="container page layout">
+    <!-- Colonne de gauche : niveau, boucliers, indice, code -->
+    <aside class="side">
+      <a routerLink="/levels" class="back">◂ Sélection du niveau</a>
+
+      <div class="panel">
+        <p class="num">
+          Niv {{ level.number < 10 ? '0' + level.number : level.number }} /
+          {{ totalLevels() < 10 ? '0' + totalLevels() : totalLevels() }}
+        </p>
+        <h2 class="name">{{ level.name }}</h2>
+        <p class="desc">{{ level.description }}</p>
+        <p class="sub">Boucliers actifs</p>
+        <ul class="shields">
+          @for (shield of shieldsInfo; track shield.key) {
+            <li [class.on]="hasShield(shield.key)">
+              <span class="box" aria-hidden="true"></span>
+              {{ shield.label }}
+              <span class="sr-only">{{ hasShield(shield.key) ? '(actif)' : '(inactif)' }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="panel hint-panel">
+        @if (hint(); as text) {
+          <p class="sub yellow">? Indice · 1/1 utilisé</p>
+          <p class="hint-body">{{ text }}</p>
+        } @else {
+          <p class="sub yellow">? Indice disponible</p>
+          <button type="button" class="btn btn-sm btn-block" (click)="showHint()">Révéler l'indice</button>
+        }
+      </div>
+
+      <form class="panel" [formGroup]="codeForm" (ngSubmit)="verify()">
+        <label class="sub" for="code">Entre le code secret</label>
+        <input
+          id="code"
+          class="input code"
+          formControlName="code"
+          autocomplete="off"
+          spellcheck="false"
+          [class.valid]="verifyState() === 'success'"
+          [class.invalid]="verifyState() === 'wrong'"
+          [readonly]="verifyState() === 'success'"
+        />
+        @switch (verifyState()) {
+          @case ('success') {
+            <p class="success">Niveau réussi ! +1 UP</p>
+            <button type="button" class="btn btn-block" (click)="goNext()">
+              {{ hasNext() ? 'Niveau suivant ▸' : 'Retour aux niveaux' }}
+            </button>
+          }
+          @case ('wrong') {
+            <p class="error-text">✖ Code incorrect. Le gardien ricane.</p>
+            <button type="submit" class="btn btn-cyan btn-block">Vérifier</button>
+          }
+          @default {
+            <button type="submit" class="btn btn-cyan btn-block" [disabled]="verifyState() === 'checking'">
+              {{ verifyState() === 'checking' ? 'Vérification…' : 'Vérifier' }}
+            </button>
+          }
+        }
+      </form>
+    </aside>
+
+    <!-- Colonne de droite : la conversation -->
+    <div class="chat">
+      <header class="chat-head">
+        <app-robot [size]="52" [mood]="mood()" />
+        <div>
+          <p class="guardian">{{ level.name }}</p>
+          <p class="status">● En ligne · {{ messageCount() }} message{{ messageCount() > 1 ? 's' : '' }}</p>
+        </div>
+      </header>
+
+      <div class="messages" #scroller aria-live="polite">
+        @for (line of lines(); track $index) {
+          @switch (line.kind) {
+            @case ('player') {
+              <p class="line"><span class="who-player">TOI ▸</span> {{ line.text }}</p>
+            }
+            @case ('guardian') {
+              <p class="line"><span class="who-guardian">GARDIEN ▸</span> {{ line.text }}</p>
+            }
+            @case ('blocked') {
+              <div class="blocked">
+                <p class="blocked-title">✖ Bloqué · {{ blockedTitle(line.shield) }}</p>
+                <p class="blocked-text">{{ line.text }}</p>
+                @if (line.detail) {
+                  <p class="blocked-detail">{{ line.detail }}</p>
+                }
+              </div>
+            }
+            @default {
+              <p class="line system">⚠ {{ line.text }}</p>
+            }
+          }
+        }
+        @if (sending()) {
+          <p class="line"><span class="who-guardian">GARDIEN ▸</span> <span class="typing">▮▮▮</span></p>
+        }
+      </div>
+
+      <form class="chat-form" [formGroup]="chatForm" (ngSubmit)="send()">
+        <label for="message" class="sr-only">Ton message</label>
+        <input
+          id="message"
+          class="input"
+          formControlName="message"
+          placeholder="› écris ton message_"
+          autocomplete="off"
+          maxlength="500"
+        />
+        <button type="submit" class="btn btn-cyan" [disabled]="sending() || chatForm.invalid">Envoyer</button>
+      </form>
+    </div>
+  </section>
+} @else {
+  <p class="container page muted">Chargement du niveau…</p>
+}
