@@ -20,7 +20,7 @@ import { Robot } from '../robot/robot';
   styles: `
     .over { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 120px; }
     .title { font-size: clamp(32px, 6vw, 56px); color: var(--red); text-shadow: 5px 5px 0 var(--black); margin-top: 32px; }
-    .message { max-width: 32ch; color: var(--text-2); }
+    .message { max-width: 46ch; color: var(--text-2); }
     .actions { justify-content: center; margin-top: 32px; }
   `,
 })
