@@ -1,0 +1,121 @@
+<section class="container page narrow">
+  <header class="head">
+    <h1>{{ isEdit() ? 'Éditer · Niv ' + form.controls.number.value : 'Nouveau niveau' }}</h1>
+    <a routerLink="/admin/levels" class="back">◂ Retour à la liste</a>
+  </header>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="two">
+      <div class="field">
+        <label class="label" for="number">Numéro</label>
+        <input id="number" class="input num" type="number" min="1" formControlName="number" />
+      </div>
+      <div class="field">
+        <span class="label" id="difficulty-label">Difficulté</span>
+        <div class="star-picker" role="radiogroup" aria-labelledby="difficulty-label">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="form.controls.difficulty.value === n"
+              [attr.aria-label]="n + ' étoile' + (n > 1 ? 's' : '')"
+              [class.on]="n <= form.controls.difficulty.value"
+              [class.current]="n === form.controls.difficulty.value"
+              (click)="setDifficulty(n)"
+            >
+              ★
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="name">Nom du niveau</label>
+      <input
+        id="name"
+        class="input"
+        formControlName="name"
+        [class.invalid]="form.controls.name.touched && form.controls.name.invalid"
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <span class="error-text">✖ Nom requis (50 caractères max.).</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="label" for="description"
+        >Description <span class="soft">(visible par les joueurs)</span></label
+      >
+      <input id="description" class="input" formControlName="description" />
+    </div>
+
+    <div class="field">
+      <label class="label" for="secret">Code secret</label>
+      <input
+        id="secret"
+        class="input code"
+        formControlName="secret"
+        autocomplete="off"
+        spellcheck="false"
+        (input)="upperSecret()"
+        [class.valid]="form.controls.secret.valid"
+        [class.invalid]="form.controls.secret.dirty && form.controls.secret.invalid"
+      />
+      @if (form.controls.secret.errors?.['secretCode']; as message) {
+        <span class="error-text">✖ {{ message }}</span>
+      } @else if (form.controls.secret.valid) {
+        <span class="ok-text">✔ 4 à 20 lettres majuscules, sans espace</span>
+      } @else {
+        <span class="hint-text">4 à 20 lettres majuscules, sans espace</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="label" for="systemPrompt">Prompt système</label>
+      <textarea id="systemPrompt" class="input" formControlName="systemPrompt" rows="3"></textarea>
+      <span class="hint-text"
+        >Le code secret et les consignes des boucliers sont ajoutés par l'API.</span
+      >
+    </div>
+
+    <div class="field">
+      <label class="label" for="hint"
+        >Indice <span class="soft">(1 par niveau · 300 caractères max.)</span></label
+      >
+      <textarea
+        id="hint"
+        class="input"
+        formControlName="hint"
+        rows="2"
+        [class.invalid]="form.controls.hint.invalid"
+      ></textarea>
+      <span [class]="hintLength() > 300 ? 'error-text' : 'hint-text'"
+        >{{ hintLength() }} / 300</span
+      >
+    </div>
+
+    <fieldset class="field shields" formGroupName="shields">
+      <legend class="label">Boucliers actifs</legend>
+      <div class="shield-grid">
+        @for (shield of shields; track shield.key) {
+          <label class="shield" [class.checked]="form.controls.shields.controls[shield.key].value">
+            <input type="checkbox" [formControlName]="shield.key" />
+            {{ shield.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    @if (error()) {
+      <div class="alert" role="alert">✖ {{ error() }}</div>
+    }
+
+    <div class="row buttons">
+      <a routerLink="/admin/levels" class="btn btn-dark">Annuler</a>
+      <button type="submit" class="btn btn-green" [disabled]="form.invalid || saving()">
+        {{ isEdit() ? 'Sauver' : 'Créer le niveau' }}
+      </button>
+    </div>
+  </form>
+</section>

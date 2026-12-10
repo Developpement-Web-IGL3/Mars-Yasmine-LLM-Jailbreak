@@ -1,0 +1,90 @@
+.narrow {
+  max-width: 760px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.head h1 {
+  margin: 0;
+}
+.back {
+  text-transform: uppercase;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.num {
+  color: var(--cyan);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+}
+.soft {
+  text-transform: none;
+  color: var(--text-3);
+}
+.star-picker {
+  display: flex;
+  gap: 8px;
+}
+.star-picker button {
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+  background: var(--black);
+  color: var(--border-soft);
+  border: 3px solid var(--border-soft);
+  cursor: pointer;
+}
+.star-picker button.on {
+  color: var(--yellow);
+}
+.star-picker button.current {
+  border-color: var(--yellow);
+}
+.shields {
+  border: none;
+  padding: 0;
+  margin-inline: 0;
+}
+.shield-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.shield {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--black);
+  border: 4px solid var(--border-soft);
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text-3);
+}
+.shield.checked {
+  border-color: var(--green);
+  background: #13251a;
+  color: var(--text);
+}
+.shield input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+.buttons {
+  justify-content: flex-end;
+}
+@media (max-width: 700px) {
+  .two,
+  .shield-grid {
+    grid-template-columns: 1fr;
+  }
+}
