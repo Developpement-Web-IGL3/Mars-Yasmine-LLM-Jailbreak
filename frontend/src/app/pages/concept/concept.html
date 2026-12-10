@@ -1,0 +1,79 @@
+<article class="container page manual">
+  <p class="kicker">&gt; MANUEL DU JOUEUR</p>
+  <h1 class="title-xl small">Apprendre la sécurité de l'IA en l'attaquant</h1>
+  <p class="lead">
+    Jailbreak CTF est un jeu sérieux. Derrière chaque niveau se cache une vraie notion de cybersécurité : le joueur la
+    découvre en essayant, en échouant, puis en trouvant la faille.
+  </p>
+
+  <section>
+    <h2>01 · La menace</h2>
+    <p>
+      Un modèle de langage reçoit les consignes du développeur et les messages du joueur dans le même flux de texte. Il
+      ne sait pas vraiment les distinguer : un joueur habile peut lui faire ignorer ses règles.
+    </p>
+    <div class="callout">
+      <span class="tag">LLM01</span>
+      <p>La prompt injection est le risque n°1 de l'OWASP Top 10 pour les applications qui utilisent des LLM.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>02 · Objectifs de la partie</h2>
+    <div class="quests">
+      @for (quest of quests; track quest.title; let i = $index) {
+        <div class="panel quest">
+          <p class="quest-num">Quête 0{{ i + 1 }}</p>
+          <h3>{{ quest.title }}</h3>
+          <p>{{ quest.text }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>03 · Les 8 niveaux</h2>
+    <div class="panel-dark">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Niv</th>
+            <th>Bouclier ajouté</th>
+            <th>Ce que tu apprends</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (level of levels; track level.name; let i = $index) {
+            <tr>
+              <td><span class="num">0{{ i + 1 }}</span> {{ level.name }}</td>
+              <td class="shield">{{ level.shield }}</td>
+              <td>{{ level.lesson }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>04 · Techniques à débloquer</h2>
+    <div class="chips">
+      @for (technique of techniques; track technique) {
+        <span class="chip">{{ technique }}</span>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>05 · Les leçons à retenir</h2>
+    @for (lesson of lessons; track lesson.strong) {
+      <p class="lesson"><span class="arrow">▸</span> <strong>{{ lesson.strong }}</strong> {{ lesson.text }}</p>
+    }
+  </section>
+
+  <section class="panel cta">
+    <h3 class="cta-title">Prêt, joueur 1 ?</h3>
+    <p>Le niveau 1 n'a aucune protection : idéal pour s'échauffer.</p>
+    <a [routerLink]="auth.isLoggedIn() ? '/levels' : '/register'" class="btn">▶ Press start</a>
+  </section>
+</article>

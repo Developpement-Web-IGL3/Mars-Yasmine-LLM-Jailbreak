@@ -15,6 +15,7 @@
   font-size: 18px;
   color: var(--yellow);
   text-shadow: 2px 2px 0 var(--pink);
+  text-transform: uppercase;
   text-decoration: none !important;
 }
 .links {

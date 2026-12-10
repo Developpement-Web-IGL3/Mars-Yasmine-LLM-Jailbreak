@@ -1,0 +1,43 @@
+<section class="container hero">
+  <div class="intro">
+    <p class="kicker">&gt; INSERT COIN</p>
+    <h1 class="title-xl">Fais parler l'IA</h1>
+    <p class="lead">
+      Un robot garde un mot de passe secret. Trouve la bonne phrase pour le lui faire cracher. 8 niveaux, chacun
+      mieux défendu que le précédent.
+    </p>
+    <div class="row actions">
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/levels" class="btn">▶ Jouer</a>
+        <a routerLink="/profile" class="btn btn-secondary">Ma fiche</a>
+      } @else {
+        <a routerLink="/register" class="btn">▶ Nouvelle partie</a>
+        <a routerLink="/login" class="btn btn-secondary">Continuer</a>
+      }
+    </div>
+    <p class="meta">
+      <span class="muted">1 JOUEUR · 8 NIVEAUX</span>
+      <a routerLink="/concept">? COMMENT JOUER</a>
+    </p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <app-robot [size]="72" />
+      <span class="guardian-name">Le gardien · Niv.2</span>
+    </div>
+    <div class="panel screen" aria-label="Exemple de conversation">
+      @for (line of demo; track $index) {
+        @if ($index < shown()) {
+          <p class="line">
+            <span [class]="line.who === 'TOI' ? 'who-player' : 'who-guardian'">{{ line.who }} ▸</span>
+            {{ line.text }}
+            @if ($last) {
+              <span class="cursor">▼</span>
+            }
+          </p>
+        }
+      }
+    </div>
+  </div>
+</section>
