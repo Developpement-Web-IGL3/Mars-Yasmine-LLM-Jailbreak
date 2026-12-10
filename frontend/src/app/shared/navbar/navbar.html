@@ -2,9 +2,22 @@
   <div class="container inner">
     <a routerLink="/" class="logo">Jailbreak CTF</a>
     <nav class="links" aria-label="Navigation principale">
-      <a routerLink="/concept" routerLinkActive="active">Concept</a>
-      <a routerLink="/register" routerLinkActive="active">Inscription</a>
-      <a routerLink="/login" class="btn btn-cyan btn-sm">Connexion</a>
+      @if (auth.currentUser(); as user) {
+        @if (user.role === 'admin') {
+          <a routerLink="/levels" routerLinkActive="active">Niveaux</a>
+          <a routerLink="/admin" routerLinkActive="active">Admin</a>
+          <a routerLink="/profile" class="admin-tag">Admin</a>
+        } @else {
+          <a routerLink="/concept" routerLinkActive="active">Concept</a>
+          <a routerLink="/levels" routerLinkActive="active">Niveaux</a>
+          <a routerLink="/profile" routerLinkActive="active" class="player-tag">P1 {{ user.username.toUpperCase() }}</a>
+        }
+        <button type="button" class="logout" (click)="auth.logout()">Quitter</button>
+      } @else {
+        <a routerLink="/concept" routerLinkActive="active">Concept</a>
+        <a routerLink="/register" routerLinkActive="active">Inscription</a>
+        <a routerLink="/login" class="btn btn-cyan btn-sm">Connexion</a>
+      }
     </nav>
   </div>
 </header>
