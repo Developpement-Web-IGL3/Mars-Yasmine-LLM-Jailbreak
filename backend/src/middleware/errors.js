@@ -26,7 +26,12 @@ export function errorHandler(err, req, res, next) {
   }
   // Violation d'unicité PostgreSQL (email, pseudo ou numéro de niveau déjà pris)
   if (err.code === '23505') {
-    return res.status(409).json({ error: 'Cette valeur est déjà utilisée', details: [err.detail] });
+    const messages = {
+      users_username_key: 'Ce pseudo est déjà pris',
+      users_email_key: 'Cet email est déjà utilisé',
+      levels_number_key: 'Ce numéro de niveau existe déjà',
+    };
+    return res.status(409).json({ error: messages[err.constraint] ?? 'Cette valeur est déjà utilisée' });
   }
   const status = err.status ?? 500;
   if (status >= 500) {
