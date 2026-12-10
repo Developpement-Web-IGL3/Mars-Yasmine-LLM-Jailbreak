@@ -1,0 +1,23 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.head h1 {
+  margin-bottom: 8px;
+}
+.muted-2 {
+  color: var(--text-2);
+  margin: 0;
+}
+.progress {
+  width: min(250px, 100%);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 28px;
+}

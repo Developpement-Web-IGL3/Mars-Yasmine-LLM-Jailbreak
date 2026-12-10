@@ -197,6 +197,7 @@ h3 {
 .badge {
   font-family: var(--font-pixel);
   font-size: 10px;
+  text-transform: uppercase;
   padding: 6px 8px;
   color: var(--black);
   background: var(--text-3);
