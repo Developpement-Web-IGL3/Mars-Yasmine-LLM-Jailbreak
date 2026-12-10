@@ -40,11 +40,12 @@ section {
   font-size: 20px;
   color: var(--text-2);
 }
-.quest-num {
+.quest .quest-num {
   font-family: var(--font-pixel);
   font-size: 10px;
-  color: var(--pink) !important;
-  margin-bottom: 8px !important;
+  color: var(--pink);
+  margin-bottom: 8px;
+  text-transform: uppercase;
 }
 .num {
   color: var(--cyan);

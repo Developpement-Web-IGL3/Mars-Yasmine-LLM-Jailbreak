@@ -25,11 +25,11 @@ const DEMO: DemoLine[] = [
 export class Home {
   protected readonly auth = inject(AuthService);
   /** Nombre de lignes de la démo déjà affichées. */
-  protected readonly shown = signal(0);
+  protected readonly shown = signal(1);
   protected readonly demo = DEMO;
 
   constructor() {
-    const timer = setInterval(() => this.shown.update((n) => (n >= DEMO.length + 2 ? 0 : n + 1)), 1400);
+    const timer = setInterval(() => this.shown.update((n) => (n >= DEMO.length + 2 ? 1 : n + 1)), 1400);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 }
